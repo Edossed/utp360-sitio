@@ -495,7 +495,10 @@ body{font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;font
   <div id="modal-box">
     <h3>Seleccionar estudiante</h3>
     <div id="modal-list"></div>
-    <button class="modal-btn-cancel" onclick="cerrarModal()">Cancelar</button>
+    <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;">
+      <button id="btn-papelera" onclick="alternarPapelera()" style="white-space:nowrap;flex:none;background:#fff;color:#555;border:1px solid #bbb;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:11px;">🗑️ Papelera</button>
+      <button class="modal-btn-cancel" onclick="cerrarModal()">Cancelar</button>
+    </div>
   </div>
 </div>
 <div id="toast"></div>
@@ -860,6 +863,8 @@ function mostrarTab(idx,btn){
 }
 
 async function mostrarModal(){
+  verPapelera=false;document.querySelector('#modal-box h3').textContent='Seleccionar estudiante';
+  document.getElementById('btn-papelera').textContent='🗑️ Papelera';
   const list=document.getElementById('modal-list');
   list.innerHTML='<p style="font-size:12px;color:#555;"><span class="spinner"></span> Cargando desde Drive...</p>';
   document.getElementById('modal').style.display='flex';
@@ -871,16 +876,46 @@ async function mostrarModal(){
       <div class="modal-item" onclick="cargarEstudiante('${esc(e.id)}')">
         <div><div class="nombre">${esc(e.nombre)||'(Sin nombre)'}</div>
         <div class="detalle">${esc(e.curso)} · ${esc(e.tipo_doc||'PACI')} · ${esc(String(e.anio||''))} · ${esc(String(e.fecha||''))}</div></div>
-        <button data-n="${esc(e.nombre)}" onclick="event.stopPropagation();eliminarEstudiante('${esc(e.id)}',this.dataset.n)" style="background:#e91e63;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">Eliminar</button>
+        <button data-n="${esc(e.nombre)}" title="Enviar a la papelera" onclick="event.stopPropagation();eliminarEstudiante('${esc(e.id)}',this.dataset.n)" style="background:#fff;color:#999;border:1px solid #ddd;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">🗑️</button>
       </div>`).join('');
   }catch(e){list.innerHTML='<p style="color:red;font-size:12px;">Error: '+e+'</p>';}
 }
 function cerrarModal(){document.getElementById('modal').style.display='none';}
 
+// Eliminar = enviar a la papelera. Se pide escribir ELIMINAR para evitar borrados por un clic accidental.
 async function eliminarEstudiante(id,nombre){
-  if(!confirm('¿Eliminar a '+nombre+'?'))return;
+  const t=prompt('Va a enviar a la PAPELERA a:\n\n   '+nombre+'\n\nDesaparecerá del listado de todos, pero se puede restaurar desde el botón "Papelera".\n\nPara confirmar, escriba ELIMINAR:');
+  if(t===null)return;
+  if(t.trim().toUpperCase()!=='ELIMINAR'){toast('No se eliminó: debe escribir ELIMINAR para confirmar');return;}
   const r=await serverCall('eliminarEstudiante',id);
-  if(r.ok)mostrarModal();
+  if(r.ok){toast('🗑️ '+esc(nombre)+' quedó en la papelera');if(estudianteId===id){estudianteId=null;estudianteBase=null;}mostrarModal();}
+  else toast('❌ Error: '+r.error);
+}
+
+// ── Papelera: ver y restaurar ──
+let verPapelera=false;
+function alternarPapelera(){if(verPapelera)mostrarModal();else mostrarPapelera();}
+async function mostrarPapelera(){
+  verPapelera=true;
+  document.querySelector('#modal-box h3').textContent='Papelera (estudiantes eliminados)';
+  document.getElementById('btn-papelera').textContent='← Volver al listado';
+  const list=document.getElementById('modal-list');
+  list.innerHTML='<p style="font-size:12px;color:#555;"><span class="spinner"></span> Cargando papelera...</p>';
+  try{
+    const l=await serverCall('listarPapelera');
+    if(l.error){list.innerHTML='<p style="color:red;font-size:12px;">'+esc(String(l.error))+'</p>';return;}
+    if(!l.length){list.innerHTML='<p style="font-size:12px;color:#888;text-align:center;padding:16px;">La papelera está vacía.</p>';return;}
+    list.innerHTML=l.map(e=>`
+      <div class="modal-item" style="cursor:default;">
+        <div><div class="nombre">${esc(e.nombre)||'(Sin nombre)'}</div>
+        <div class="detalle">${esc(e.curso)} · ${esc(e.tipo_doc||'PACI')} · ${esc(String(e.anio||''))} · eliminado el ${esc(String(e.eliminado||''))}</div></div>
+        <button data-n="${esc(e.nombre)}" onclick="restaurarEstudiante('${esc(e.id)}',this.dataset.n)" style="background:#2e7d32;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">↩︎ Restaurar</button>
+      </div>`).join('');
+  }catch(e){list.innerHTML='<p style="color:red;font-size:12px;">Error: '+e+'</p>';}
+}
+async function restaurarEstudiante(id,nombre){
+  const r=await serverCall('restaurarEstudiante',id);
+  if(r.ok){toast('↩︎ '+esc(nombre)+' volvió al listado');mostrarPapelera();cargarListado();}
   else toast('❌ Error: '+r.error);
 }
 
@@ -926,7 +961,7 @@ function iniciarAviso(){
     try{
       const r=await serverCall('versionEstudiante',estudianteId);
       const a=document.getElementById('aviso-cambios');
-      if(r&&r.existe===false){a.innerHTML='⚠️ Otra persona eliminó a este estudiante del listado. Si guarda, no se podrá registrar.';a.style.display='block';}
+      if(r&&r.existe===false){a.innerHTML='⚠️ Otra persona envió a este estudiante a la papelera. Para no perder lo que escribió, pida que lo restauren (Cargar estudiante → Papelera → Restaurar) y luego guarde.';a.style.display='block';}
       else if(r&&r.v>estudianteV){a.innerHTML='🔄 Otra persona guardó cambios en este estudiante'+(r.fecha?' ('+esc(String(r.fecha))+')':'')+'. Sus cambios no se pierden: al guardar se combinan con los de ella. <button class="btn-sm" style="margin-left:8px;padding:2px 8px;font-size:11px;" onclick="guardarEstudiante()">Guardar y ver cambios</button>';a.style.display='block';}
     }catch(e){}
   },45000);
