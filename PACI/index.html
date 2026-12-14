@@ -176,6 +176,7 @@ body{font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;font
     <button class="btn-sm btn-save" onclick="guardarEstudiante()">☁️ Guardar en Drive</button>
     <button class="btn-sm btn-pdf" onclick="generarPDF()">🖨️ PDF</button>
   </div>
+  <div id="aviso-cambios" style="display:none;margin:6px 0 8px;padding:8px 12px;background:#fff8e1;border:1px solid #c9a84c;border-radius:6px;font-size:12px;color:#5d4a10;"></div>
   <div class="tabs">
     <button class="tab active" onclick="mostrarTab(0,this)">I. Identificación</button>
     <button class="tab" onclick="mostrarTab(1,this)">II. Tipo PACI</button>
@@ -831,13 +832,13 @@ const CIENCIAS=[
   ]},
 ];
 
-let estudianteId=null,estudianteV=0;
+let estudianteId=null,estudianteV=0,estudianteBase=null,avisoTimer=null;
 const oaSel={len:new Set(),mat:new Set(),hg:new Set(),cn:new Set()};
 let oaNivFiltro={len:'Todos',mat:'Todos',hg:'Todos',cn:'Todos'};
 let oaAbiertos={};
 
 function mostrarFormNuevo(){
-  estudianteId=null;estudianteV=0;limpiarFormulario();
+  estudianteId=null;estudianteV=0;estudianteBase=null;detenerAviso();limpiarFormulario();
   document.getElementById('formTitle').textContent='Nuevo PACI/PAI';
   document.getElementById('pantallaSelector').style.display='none';
   document.getElementById('pantallaForm').style.display='block';
@@ -846,6 +847,7 @@ function mostrarFormNuevo(){
   mostrarTab(0,document.querySelector('.tab'));
 }
 function volver(){
+  detenerAviso();
   document.getElementById('pantallaSelector').style.display='flex';
   document.getElementById('pantallaForm').style.display='none';
   cargarListado();
@@ -889,14 +891,23 @@ async function cargarEstudiante(id){
   if(r.error){toast('❌ Error: '+r.error);return;}
   const datos=r.datos;
   estudianteId=id;estudianteV=datos._v||0;
+  document.getElementById('pantallaSelector').style.display='none';
+  document.getElementById('pantallaForm').style.display='block';
+  aplicarDatos(datos);
+  estudianteBase=recopilarFormulario();
+  iniciarAviso();
+  mostrarTab(0,document.querySelector('.tab'));
+  toast('✅ Cargado correctamente');
+}
+
+// Pone en el formulario los datos de un estudiante (al cargar y al traer cambios de otros)
+function aplicarDatos(datos){
   oaSel.len=new Set(datos._oa_len||[]);
   oaSel.mat=new Set(datos._oa_mat||[]);
   oaSel.hg=new Set(datos._oa_hg||[]);
   oaSel.cn=new Set(datos._oa_cn||[]);
   llenarFormulario(datos);
   document.getElementById('formTitle').textContent='Editando: '+(datos.alu_nombre||'');
-  document.getElementById('pantallaSelector').style.display='none';
-  document.getElementById('pantallaForm').style.display='block';
   let rspDatos=null;try{rspDatos=datos._resp_json?JSON.parse(datos._resp_json):null;}catch(e){}
   rspAplicar(rspDatos);
   sV('familia_estrategias',datos.familia_estrategias||'');
@@ -904,11 +915,34 @@ async function cargarEstudiante(id){
   renderOASel('len');renderOASel('mat');renderOASel('hg');renderOASel('cn');
   document.getElementById('eval-rows').innerHTML='';
   (datos._evaluaciones||[]).forEach(ev=>agregarEval(ev));
-  mostrarTab(0,document.querySelector('.tab'));
-  toast('✅ Cargado correctamente');
+}
+
+// ── Trabajo compartido: aviso cuando otra persona guarda el mismo estudiante ──
+function detenerAviso(){if(avisoTimer){clearInterval(avisoTimer);avisoTimer=null;}const a=document.getElementById('aviso-cambios');if(a)a.style.display='none';}
+function iniciarAviso(){
+  detenerAviso();
+  avisoTimer=setInterval(async()=>{
+    if(!estudianteId||document.hidden||document.getElementById('pantallaForm').style.display==='none')return;
+    try{
+      const r=await serverCall('versionEstudiante',estudianteId);
+      const a=document.getElementById('aviso-cambios');
+      if(r&&r.existe===false){a.innerHTML='⚠️ Otra persona eliminó a este estudiante del listado. Si guarda, no se podrá registrar.';a.style.display='block';}
+      else if(r&&r.v>estudianteV){a.innerHTML='🔄 Otra persona guardó cambios en este estudiante'+(r.fecha?' ('+esc(String(r.fecha))+')':'')+'. Sus cambios no se pierden: al guardar se combinan con los de ella. <button class="btn-sm" style="margin-left:8px;padding:2px 8px;font-size:11px;" onclick="guardarEstudiante()">Guardar y ver cambios</button>';a.style.display='block';}
+    }catch(e){}
+  },45000);
+}
+function nombreCampo(k){
+  const esp={_oa_len:'OA de Lenguaje',_oa_mat:'OA de Matemática',_oa_hg:'OA de Historia',_oa_cn:'OA de Ciencias',_resp_json:'Responsables',_evaluaciones:'Calendario de evaluaciones',familia_estrategias:'Estrategias con la familia'};
+  if(esp[k])return esp[k];
+  const el=document.getElementById(k)||document.querySelector('input[name="'+k+'"]');
+  if(!el)return k;
+  const lab=(el.type==='radio'&&el.closest('.field')?.querySelector('label:not(.radio-item)'))||el.closest('label')||el.closest('.field')?.querySelector('label');
+  const t=lab?lab.textContent.replace(/\s+/g,' ').trim():'';
+  return t||k;
 }
 
 async function guardarEstudiante(){
+  if(estudianteId&&estudianteBase)return guardarCompartido();
   const datos=recopilarFormulario();
   if(!datos.alu_nombre.trim()){toast('⚠️ Ingresa el nombre del estudiante');return;}
   if(estudianteId)datos._id=estudianteId;
@@ -923,7 +957,47 @@ async function guardarEstudiante(){
       }else{toast('⚠️ No se guardó. Vuelva a abrir el estudiante para ver la versión más reciente');btn.innerHTML='☁️ Guardar en Drive';btn.disabled=false;return;}
     }
     if(r.error){toast('❌ Error: '+r.error);}
-    else{estudianteId=r.id;estudianteV=r.v||estudianteV;document.getElementById('formTitle').textContent='Editando: '+datos.alu_nombre;toast('☁️ Guardado en Drive correctamente');}
+    else{estudianteId=r.id;estudianteV=r.v||estudianteV;estudianteBase=datos;delete estudianteBase._id;delete estudianteBase._v;delete estudianteBase._forzar;iniciarAviso();document.getElementById('formTitle').textContent='Editando: '+datos.alu_nombre;toast('☁️ Guardado en Drive correctamente');}
+  }catch(e){toast('❌ Error: '+e);}
+  btn.innerHTML='☁️ Guardar en Drive';btn.disabled=false;
+}
+
+// Guardado de un estudiante ya existente: envía solo lo que esta persona cambió
+// y recibe el registro combinado con los cambios de los demás.
+async function guardarCompartido(){
+  const datos=recopilarFormulario();
+  if(!datos.alu_nombre.trim()){toast('⚠️ Ingresa el nombre del estudiante');return;}
+  const igual=(a,b)=>JSON.stringify(a===undefined?null:a)===JSON.stringify(b===undefined?null:b);
+  const cambios={},base={};
+  Object.keys(datos).forEach(k=>{if(!igual(datos[k],estudianteBase[k])){cambios[k]=datos[k];base[k]=estudianteBase[k];}});
+  const p={_id:estudianteId,_v:estudianteV,_cambios:cambios,_base:base};
+  const btn=document.querySelector('.btn-save');
+  btn.innerHTML='<span class="spinner"></span>Guardando...';btn.disabled=true;
+  try{
+    let r=await serverCall('guardarEstudiante',JSON.stringify(p));
+    if(r.conflictos){
+      const lista=r.conflictos.map(c=>'• '+nombreCampo(c.campo)).join('\n');
+      const mio=confirm('Mientras usted trabajaba, otra persona cambió estos mismos campos de otra forma:\n\n'+lista+
+        '\n\nAceptar: dejar SU versión en esos campos.\nCancelar: dejar la versión de la otra persona en esos campos.\n\nEl resto de los cambios de ambos se guarda igual.');
+      if(mio)p._forzarCampos=r.conflictos.map(c=>c.campo);
+      else r.conflictos.forEach(c=>{delete p._cambios[c.campo];delete p._base[c.campo];});
+      r=await serverCall('guardarEstudiante',JSON.stringify(p));
+      if(r.conflictos){toast('⚠️ Otra persona guardó justo ahora. Presione Guardar otra vez.');btn.innerHTML='☁️ Guardar en Drive';btn.disabled=false;return;}
+    }
+    if(r.error){toast('❌ Error: '+r.error);}
+    else{
+      // Lo que se escribió mientras se guardaba no se pierde
+      const ahora=recopilarFormulario(),durante={};
+      Object.keys(ahora).forEach(k=>{if(!igual(ahora[k],datos[k]))durante[k]=ahora[k];});
+      const y=window.scrollY;
+      aplicarDatos(r.datos);
+      estudianteBase=recopilarFormulario();
+      if(Object.keys(durante).length)aplicarDatos(Object.assign({},r.datos,durante));
+      window.scrollTo(0,y);
+      estudianteV=r.v;
+      document.getElementById('aviso-cambios').style.display='none';
+      toast(r.combinado?'☁️ Guardado. Se sumaron también los cambios de otra persona':(Object.keys(cambios).length?'☁️ Guardado en Drive correctamente':'✅ Sin cambios nuevos'));
+    }
   }catch(e){toast('❌ Error: '+e);}
   btn.innerHTML='☁️ Guardar en Drive';btn.disabled=false;
 }
