@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema PACI/PAI – Colegio María Montessori</title>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+/* ── DISEÑO FORMAL — BLANCO Y NEGRO — APTO PARA IMPRESIÓN ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;font-size:13px;}
+
+/* ENCABEZADO */
+#topbar{background:#fff;color:#000;padding:10px 24px;border-bottom:2px solid #000;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+#topbar h1{font-size:17px;font-weight:700;letter-spacing:.3px;margin:2px 0;}
+#topbar .sub{font-size:9px;color:#333;letter-spacing:1.5px;text-transform:uppercase;font-family:'Segoe UI',Arial,sans-serif;margin-bottom:2px;}
+
+/* PANTALLA SELECTOR */
+#pantallaSelector{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;gap:18px;}
+#pantallaSelector h2{font-size:22px;color:#000;font-weight:700;border-bottom:1px solid #000;padding-bottom:8px;}
+
+/* BOTONES PRINCIPALES */
+.btn-grande{padding:14px 32px;border-radius:0;border:2px solid #000;cursor:pointer;font-size:13px;font-weight:700;font-family:'Times New Roman',Georgia,serif;transition:all .15s;letter-spacing:.5px;}
+.btn-nuevo{background:#000;color:#fff;}.btn-nuevo:hover{background:#333;}
+.btn-cargar{background:#fff;color:#000;}.btn-cargar:hover{background:#f0f0f0;}
+
+/* FORMULARIO */
+#pantallaForm{display:none;}
+.form-header{background:#fff;color:#000;padding:10px 20px;border-bottom:1px solid #ccc;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.form-header h2{font-size:13px;font-weight:700;flex:1;font-family:'Times New Roman',Georgia,serif;}
+.btn-sm{padding:6px 14px;border-radius:0;border:1.5px solid #000;cursor:pointer;font-size:11px;font-weight:700;font-family:'Segoe UI',Arial,sans-serif;}
+.btn-save{background:#000;color:#fff;}
+.btn-pdf{background:#fff;color:#000;border-color:#000;}
+.btn-back{background:#fff;color:#000;border-color:#666;}
+
+/* PESTAÑAS */
+.tabs{background:#fff;display:flex;overflow-x:auto;padding:0 20px;border-bottom:2px solid #000;gap:0;}
+.tab{padding:9px 14px;border:none;cursor:pointer;font-size:11px;font-weight:600;background:#fff;color:#555;border-bottom:3px solid transparent;white-space:nowrap;font-family:'Segoe UI',Arial,sans-serif;border-top:1px solid #ddd;border-left:1px solid #ddd;border-right:1px solid #ddd;margin-bottom:-2px;}
+.tab.active{background:#fff;color:#000;border-bottom:3px solid #fff;border-top:2px solid #000;border-left:2px solid #000;border-right:2px solid #000;font-weight:700;}
+
+/* SECCIONES */
+.seccion{display:none;padding:16px 22px;max-width:1100px;margin:0 auto;}
+.seccion.active{display:block;}
+
+/* CARDS */
+.card{background:#fff;border-radius:0;padding:14px;margin-bottom:14px;border:1px solid #bbb;}
+.card-title{font-size:10px;font-weight:700;color:#000;background:#f0f0f0;padding:6px 10px;margin-bottom:10px;letter-spacing:.8px;text-transform:uppercase;border-left:3px solid #000;font-family:'Segoe UI',Arial,sans-serif;}
+
+/* GRILLAS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+
+/* CAMPOS */
+.field{display:flex;flex-direction:column;gap:3px;}
+.field label{font-size:9px;font-weight:700;color:#333;text-transform:uppercase;letter-spacing:.5px;font-family:'Segoe UI',Arial,sans-serif;}
+.field input,.field select,.field textarea{padding:6px 8px;border-radius:0;border:1px solid #999;font-size:12px;font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#000;border-width:1.5px;}
+.field textarea{resize:vertical;min-height:60px;}
+
+/* CHECKBOXES Y RADIOS */
+.check-group{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;}
+.check-item{display:flex;align-items:center;gap:5px;background:#fff;padding:4px 8px;cursor:pointer;border:1px solid #bbb;font-size:11px;font-family:'Segoe UI',Arial,sans-serif;}
+.check-item input[type=checkbox]{accent-color:#000;width:12px;height:12px;}
+.radio-group{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;}
+.radio-item{display:flex;align-items:center;gap:5px;background:#fff;padding:4px 8px;cursor:pointer;border:1px solid #bbb;font-size:11px;font-family:'Segoe UI',Arial,sans-serif;}
+.radio-item input[type=radio]{accent-color:#000;}
+
+/* TABLA RESPONSABLES */
+.tabla-resp{width:100%;border-collapse:collapse;font-size:11px;}
+.tabla-resp th{background:#000;color:#fff;padding:7px 8px;text-align:left;font-size:10px;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:.5px;}
+.tabla-resp td{padding:5px 7px;border-bottom:1px solid #ddd;vertical-align:top;border-right:1px solid #eee;}
+.tabla-resp input,.tabla-resp textarea{width:100%;border:1px solid #ddd;border-radius:0;padding:4px;font-size:11px;font-family:'Times New Roman',Georgia,serif;}
+
+/* PROGRESIONES OA — originales */
+.prog-blk{border-radius:7px;overflow:hidden;margin-bottom:5px;border:1px solid #e0e0e0;}
+.prog-hdr{background:#1a1a2e;color:#fff;padding:8px 11px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+.prog-hdr .peje{font-size:8px;color:#c9a84c;letter-spacing:1px;}
+.prog-hdr .ptitle{font-size:12px;font-weight:700;}
+.prog-body{padding:8px 10px;background:#fff;}
+
+/* FILTROS DE NIVEL — originales */
+.nivel-filtros{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.nf-btn{padding:2px 8px;border-radius:9px;border:1px solid #ccc;background:#fff;font-size:10px;cursor:pointer;}
+.nf-btn.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e;font-weight:700;}
+
+/* CHIPS OA — colores originales */
+.oa-chip{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:5px;margin-bottom:4px;cursor:pointer;border:1.5px solid #e5e5e5;background:#fafafa;transition:all .12s;}
+.oa-chip.sel{border-color:var(--nc,#4caf50);background:var(--nb,#e8f5e9);}
+.oa-chk{width:16px;height:16px;min-width:16px;border-radius:4px;background:#ddd;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;margin-top:1px;flex-shrink:0;}
+.oa-chip.sel .oa-chk{background:var(--nc,#4caf50);}
+.oa-ntag{font-size:8px;font-weight:700;padding:1px 5px;border-radius:7px;color:#fff;}
+.oa-cod{font-size:10px;font-weight:700;color:#1a1a2e;}
+.oa-dsc{font-size:11px;color:#444;line-height:1.5;}
+
+/* PANEL OA SELECCIONADOS — original */
+.oa-sel-panel{background:#fff8e8;border:2px solid #c9a84c;border-radius:7px;padding:10px;margin-bottom:10px;}
+.oa-sel-item{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 6px;background:#fff;border-radius:4px;margin-bottom:3px;font-size:11px;border:1px solid #eee;gap:6px;}
+.oa-sel-rm{background:none;border:none;color:#e91e63;cursor:pointer;font-size:13px;font-weight:700;padding:0 3px;flex-shrink:0;}
+
+/* EVALUACIONES */
+.eval-row{display:grid;grid-template-columns:2fr 1fr 3fr auto;gap:6px;margin-bottom:5px;align-items:center;}
+.btn-add{background:#000;color:#fff;border:none;padding:5px 12px;cursor:pointer;font-size:11px;font-weight:700;margin-top:6px;font-family:'Segoe UI',Arial,sans-serif;}
+.btn-rm{background:#fff;color:#000;border:1px solid #000;padding:3px 7px;cursor:pointer;font-size:11px;}
+
+/* MODAL */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:998;}
+#modal-box{background:#fff;border:2px solid #000;padding:24px;min-width:340px;max-width:520px;max-height:80vh;overflow-y:auto;}
+#modal-box h3{margin-bottom:12px;font-size:15px;border-bottom:1px solid #000;padding-bottom:6px;}
+.modal-item{padding:9px 11px;border:1px solid #ccc;margin-bottom:5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.modal-item:hover{background:#f5f5f5;border-color:#000;}
+.modal-item .nombre{font-weight:700;font-size:12px;}
+.modal-item .detalle{font-size:10px;color:#555;font-family:'Segoe UI',Arial,sans-serif;}
+.modal-btn-cancel{margin-top:12px;width:100%;padding:8px;border:1.5px solid #000;background:#fff;cursor:pointer;font-weight:700;font-size:12px;font-family:'Segoe UI',Arial,sans-serif;}
+
+/* TOAST */
+#toast{position:fixed;bottom:18px;right:18px;background:#000;color:#fff;padding:10px 18px;font-weight:700;font-size:13px;display:none;z-index:1000;border:1px solid #333;font-family:'Segoe UI',Arial,sans-serif;}
+
+/* SPINNER */
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #ccc;border-top-color:#000;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* COLORES DE NIVEL — mantenidos para distinguir niveles en pantalla */
+.n1c{--nc:#4caf50;--nb:#e8f5e9;}.n1bg{background:#4caf50;}
+.n2c{--nc:#2196f3;--nb:#e3f2fd;}.n2bg{background:#2196f3;}
+.n3c{--nc:#ff9800;--nb:#fff3e0;}.n3bg{background:#ff9800;}
+.n4c{--nc:#e91e63;--nb:#fce4ec;}.n4bg{background:#e91e63;}
+.n5c{--nc:#9c27b0;--nb:#f3e5f5;}.n5bg{background:#9c27b0;}
+.n6c{--nc:#00acc1;--nb:#e0f7fa;}.n6bg{background:#00acc1;}
+
+/* IMPRESIÓN */
+@media print{
+  #topbar .btn-sm,#topbar button,.tabs,.btn-grande,.btn-sm,.btn-add,.btn-rm,.oa-sel-rm,.nivel-filtros,#modal,#toast{display:none!important;}
+  body{font-size:11pt;}
+  .card{border:1px solid #999;page-break-inside:avoid;}
+  .seccion{display:block!important;padding:0;}
+}
+.rsp-ayuda{font-size:12px;color:#555;margin:0 0 10px}
+.rsp-item{border:1px solid #ccc;border-radius:6px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.rsp-h{display:flex;gap:10px;align-items:center;font-weight:bold;font-size:13px;cursor:pointer}
+.rsp-h input{width:auto;margin:0}
+.rsp-det{display:none;margin:10px 0 2px 26px}
+.rsp-det.on{display:block}
+.rsp-det select{width:100%;margin-bottom:8px}
+.rsp-det textarea{width:100%;min-height:60px;font-size:12px}
+.rsp-fijo{font-size:12px;color:#444;margin-bottom:6px}
+.rsp-nm{font-weight:normal;color:#666}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAO8AAADwCAMAAADfLsPFAAAKNWlDQ1BJQ0MgUHJvZmlsZQAAeJydU2dUk9kWPd/3pRdaQgSkhN6kSgkgUkIVkCpNVEISIJQQQ0KxF0QFRxQVEazIqIADjg5FxoooFgZFBewDMoio4+AoomJ5K7LW6Jo37715s3/ctde+59x7zz7nAtACgkXiLFQFIFMsk0b4e7Nj4+LZxC5AgQwEsAPg8bMlIZF+UQAAgb5cdnaEvzd8AQLwulexAtywCghjs+H/gypfIpUBIGEAMF0gzOYDIAUAkJErkyj0UQBgJqUrOIpTcGlsXDwAqqHgKZN82ueYSe6p4IJMsQAAVbxZIsgUKHg7AKzLkQsFAFgwABTmiIS5ANhNADDKkGeKALA3itxMIS8bAEdT6DIhPxUAZwsANGlUBBcANwOAREv5iid9xWXCPJmiKG6WJF8qSkmVsc345mw7FxcOO0CYmyGUyazCePx0nlTA5mZlSnjifIDJmj9DTeEtO9CX62Tn4uRkZW9t95VR/3Xzb0LR20n2MvxzzxBW5xftr+KyqgA4YwDYpi9a0g6A5jUAGne+aEZ7AZQLAJquflUPSzEvqTKZxNXGJjc311ok5FsrDP0D/zPgb+Cr+6wVx/1hD9tHmMyTZ8jYCt/4WRlZcik7W8LjC9lWfx7if5z41++YFiFMFkqFYr6QHS0S5orEKWxullggkomyxGyR+D818R+m/QmTcw0AjOqPwFxgDSpXmYD92gk4BhWwhN2Krv/Rt2ByNCh+Xoze8OTcfwby76eiJYolW5TyOY8bEcXmy6U5k3uKbwl4oIAyMEETdMEQzMAK7MEZ3MATfGEWhEIUxMF84EMqZIIUcmEJrIRCKIZNsA0qYA9UQw3Uw1FohhNwFi7AFbgGPXAX+mEInsIovIYJBEGICB1hIJqIHmKMWCL2CAeZifgiwUgEEockIimIGJEjS5DVSDFSilQg+5Aa5HvkOHIWuYR0I7eRAWQE+R15h2IoDWWiOqgJaoNyUC80CI1C56Ep6EJ0EVqAbkTL0Sr0MNqEnkWvoD1oP/oUHcMAo2IsTB+zwjgYFwvF4rFkTIotw4qwMqwKq8dasQ7sBtaPPcPe4gg4Bo6Ns8K54QJwc3B83ELcMtwGXAXuEK4J1467gRvAjeI+4ul4bbwl3hUfiI/Fp+Bz8YX4MvwBfCP+PL4HP4R/TSAQWARTgjMhgBBHSCMsJmwg7CI0EM4QugmDhDEikahJtCS6E0OJPKKMWEjcQTxMPE28ThwiviFRSXoke5IfKZ4kJq0ilZFqSadI10nDpAmyCtmY7EoOJQvI+eQScjW5lXyVPESeoKhSTCnulChKGmUlpZxSTzlPuUd5SaVSDagu1HCqiLqCWk49Qr1IHaC+panRLGhcWgJNTttIO0g7Q7tNe0mn003onvR4uoy+kV5DP0d/QH+jxFCyVgpUEigtV6pUalK6rvRcmaxsrOylPF95kXKZ8jHlq8rPVMgqJipcFZ7KMpVKleMqfSpjqgxVO9VQ1UzVDaq1qpdUH6sR1UzUfNUEagVq+9XOqQ0yMIYhg8vgM1YzqhnnGUNMAtOUGchMYxYzv2N2MUfV1dQd1KPV89Qr1U+q97MwlgkrkJXBKmEdZfWy3k3RmeI1RThl/ZT6KdenjGtM1fDUEGoUaTRo9Gi802Rr+mqma27WbNa8r4XTstAK18rV2q11XuvZVOZUt6n8qUVTj069o41qW2hHaC/W3q/dqT2mo6vjryPR2aFzTueZLkvXUzdNd6vuKd0RPYbeTD2R3la903pP2OpsL3YGu5zdzh7V19YP0Jfr79Pv0p8wMDWYY7DKoMHgviHFkGOYbLjVsM1w1EjPKMRoiVGd0R1jsjHHONV4u3GH8biJqUmMyVqTZpPHphqmgaaLTOtM75nRzTzMFppVmd00J5hzzNPNd5lfs0AtHC1SLSotrlqilk6WIstdlt3T8NNcpomnVU3rs6JZeVnlWNVZDVizrIOtV1k3Wz+3MbKJt9ls02Hz0dbRNsO22vaunZrdLLtVdq12v9tb2PPtK+1vTqdP95u+fHrL9BcOlg5Ch90OtxwZjiGOax3bHD84OTtJneqdRpyNnBOddzr3cZicMM4GzkUXvIu3y3KXEy5vXZ1cZa5HXX9zs3JLd6t1ezzDdIZwRvWMQXcDd577Pvf+meyZiTP3zuz30PfgeVR5PPQ09BR4HvAc9jL3SvM67PXc29Zb6t3oPc515S7lnvHBfPx9iny6fNV85/hW+D7wM/BL8avzG/V39F/sfyYAHxAUsDmgL1AnkB9YEzg6y3nW0lntQbSgyKCKoIfBFsHS4NYQNGRWyJaQe7ONZ4tnN4dCaGDoltD7YaZhC8N+DCeEh4VXhj+KsItYEtERyYhcEFkb+TrKO6ok6u4csznyOW3RytEJ0TXR4zE+MaUx/bE2sUtjr8RpxYniWuKJ8dHxB+LH5vrO3TZ3KMExoTChd57pvLx5l+Zrzc+Yf3KB8gLegmOJ+MSYxNrE97xQXhVvLCkwaWfSKJ/L385/KvAUbBWMCN2FpcLhZPfk0uTHKe4pW1JGUj1Sy1KfibiiCtGLtIC0PWnj6aHpB9M/ZcRkNGSSMhMzj4vVxOni9izdrLysbomlpFDSv9B14baFo9Ig6YFsJHtedouMKZPIOuVm8jXygZyZOZU5b3Kjc4/lqeaJ8zrzLfLX5w8v8lv07WLcYv7itiX6S1YuGVjqtXTfMmRZ0rK25YbLC5YPrfBfcWglZWX6yp9W2a4qXfVqdczq1gKdghUFg2v819QVKhVKC/vWuq3dsw63TrSua/309TvWfywSFF0uti0uK36/gb/h8jd235R/82lj8sauEqeS3ZsIm8Sbejd7bD5Uqlq6qHRwS8iWpq3srUVbX21bsO1SmUPZnu2U7fLt/eXB5S07jHZs2vG+IrWip9K7smGn9s71O8d3CXZd3+25u36Pzp7iPe/2ivbe2ue/r6nKpKpsP2F/zv5H1dHVHd9yvq05oHWg+MCHg+KD/YciDrXXONfU1GrXltShdfK6kcMJh6995/NdS71V/b4GVkPxETgiP/Lk+8Tve48GHW07xjlW/4PxDzsbGY1FTUhTftNoc2pzf0tcS/fxWcfbWt1aG3+0/vHgCf0TlSfVT5acopwqOPXp9KLTY2ckZ56dTTk72Lag7e652HM328Pbu84Hnb94we/CuQ6vjtMX3S+euOR66fhlzuXmK05XmjodOxt/cvypscupq+mq89WWay7XWrtndJ+67nH97A2fGxduBt680jO7p7t3Tu+tvoS+/luCW49vZ9x+cSfnzsTdFffw94ruq9wve6D9oOpn858b+p36Tw74DHQ+jHx4d5A/+PSX7F/eDxU8oj8qG9Ybrnls//jEiN/ItSdznww9lTydeFb4q+qvO5+bPf/hN8/fOkdjR4deSF98+n3DS82XB185vGobCxt78Drz9cR40RvNN4fect52vIt5NzyR+574vvyD+YfWj0Ef733K/PTpXwOY8/zaXQ1IAAABIFBMVEVfVFj45p30116tkTUcKWH40iP38NLUsBy7uwDdtR1CPWV/fwAgQ1hgTgoWXj393SVgrwuahEegoL+BbkpwcKAAsAAA/wC/fwCqqlXGup///1XwxxoAAAAAoAAoJ3D+/v4CAQD90hwAngEbG2krNWr//wAHiRQvJwXKqBa2lxSQdw8XWkFVRwlHR4VoVguYmLrZtBgYFAKmiRJGOgf/qgDjvBmFha7U1OLuxRvwxxp4ZA3wxxrQwRfvxhrwxxquvBPGxtkupwWnp8RxsgwiHAO3t89WVo7vxhoeIHQ8MgaPtxDn5+7uxhp3d6RQrQlnZ5mDbA73vgr/fwCLd0YNdybIpysdSFGcgRFlWVUSaDPwyiyqqgDZtSRUSlv/AACljDpr/VMKAAAAYHRSTlP//////wz//wQP/wL/////////////AQQD/wP+AP/////+////Af//////////////////A/7//y7Q/5D/Tq///////////2//////E/////8JAv//////////A///Af8ADioJAAAmqUlEQVR42uWdCVsaS9aAO9GY9ebOnZlvBYRisRvEpgFRARVFXHDfTTQx//9ffOfU1lW9N0iS+3z9zNwAsvTb59TZ6nSVkZ3pUVmtXK3yh29ONza2tg71Y2trY+P0TYW9ZfUK3j/bEzJmyvpEHyDn4Xa3mwk7ut3tQ+B+wz42U2ZjVqzspN9sHPa3gYjAkQk/+J+3+4dbp+rH/x6811f0ZE+3+tvdTDSoDzvT3e5z5qvrvwPvR3qab7b6XTz/TPoDP9Ttb5y6F+735WVDb2NrO4aVWPHM21sb8ht/S97nJzy108PtWLmSWsG0Esh5+xClXHl6/g15KxR2Kx42Q5x6IQEvR6aDuVL5zXiv4YQqW304xXiKWrNQ6MWAqo/6WyDfyvVvxIuX//Swm0lmngoF24oc3LZpWxp8F/X6ZQbyC/DisN3od6Uex1FXLfetQd6qA/K3ia7XYLBxIP8GvKhoG30XkmSqTqjNJRkLJGdZ7C3Eqtl2K+Ox5aRaKBTqxKfhlLjyi3mvPwLttirSmlnokQDUTMsed1pmYZSxQH4tfMUu4GFalt3qqOoML449H6bE2xvTj2NjOnfrpc1kRgVAcqXiWB1i2TgezUKhDSRNqq/Iy3ABGMx1VfkOE19zn7aq7rch8XTjeAreypWfNpMZF7j0uLALo1oNXkGfi0ezTYFAi1vw7A/LqSJeUxkCVkF9gcDbTA/xNFHX5Lxok/s+40TayuhrMwGCPGswrOGR3eECrNI/olUiTlMTJ78ulgjE8ElV9U/9U/rbP5kXLMebwwzxWWTKW3DkQLQfaqDhOKSBq9nBdxKqv4jJ3tbTzDH+FY633FaPdOWmP3b4fnLDZUws3K2uOMmO3e7ovDXCFbMFDqcD8vyDoFiZlpI/kNcSRok8FAqXRPVGzbocEvTbvPaPdLcmFvFEvNfXqMpywKFCOpp4UCLkkiu2QGsrcq+i1xlLBa657gzGa7vFXyG2qtvqAUp9ff2zeMEqb6k6THXOIao6wojDk+UcJpLiXyzB26ID0xGfUHjxmcUkzofyODDgnFDExiQj93SbZLwWZsRiRIBp16lgXV7UcVBsm2spPnggaMjr4FtRoPiUHw7K06IjGlWgWVAvhka8fTrJKDamFS4PAOHULA7TrlIdlPpM5WsTtEtSS+EBcrZb1V5BdWD4IRNHPnwSxkmzJrQgRMSrs+a98ghXWFgBDDAm8vWYA6IvteiIRjWwBe8lEYOTylDysksDtrtNzVwV8NskLNJGEV/NlBcUyDXL7uHwM2ej1kQhNTs09Gi2Op1Wk/2txc+d1EyTCvoS/2CihAUvjZ2riNpG81YjI6YTcPEuey3Hd6HBUKfUaSOdLlcOgzO4Ah21CGwzfcTTZJESQNWpBlt2r+pJ/Fu1KjDaMv3DL2pSKWOQaVN8BzXEpF916f/pw4/pdNpIhXu1HZzsIZnFgJEXDdQIpUUlC7JyKKlfJdkrysvMVRMMSgt1dh2lncboJcBsvU8FbKSJMTa6YbltG0csAs9dIm+L2SDi9MZmu5ZJXql0Wm0cFHXmw9EQXjI9qVepZfPbatLdyL6bAS/kQlvhJYkWHbH0NFGyeKJjEWmmKsoS6cQtdtksfjGZfzKDPpNmEBvJA8jDqPNkhoWa3CYdh3Y1M/kBJo6L2aSDxZSxSGCZ7xBCvpflfcq+70fXnNhJITCaZseK0OBNeYTrtcXNvk39Goug0e5jqlT1GmrSf599ekne1ex7r6XyGB+Lp20I3AmhHBzvnZ/v7ubcY3f3/HzveBAC7tSbGJe1ZJxm00TSgZS64/fEqy/HC4bZa6msWq+m6ZbJoikoLtb8qIO9c8AsioPTKs93z/cGfmjSwUKPJeI0TJ06NLppeg0g6V4lC6eNiQyzw7KCuqUH0VZAfXLzeG83p1IGHezvu+fHm0HmCwMtVCfqkqmWt8Fxd4jXTK++DC/gehgcU4SClhZjtbxjdsBYc8kOyrw3CJh9AdAW1oYwga7z3x55f+19Er9kJIiYNwK8rflQxRNQ/IPd8wT2g3+kYFWZz73IMtKuMvhatVUPuLwbCaJpIwWuZckgF2KKDE3paiRgEoRKdgLYUGRaE6LDx2L1DiIiTw/w9bS8qxIX6y4sf70UD6yQAGDzeHdSWIm8q45l0qnWHiw+ltuykMfKBzVTUenV6XhXFWU2RX3Glm5/TJ2tlxZFm5v2gK/4x6Yv0q6LUi13+IS6q7oi4dVpeFdVy9yDGkamw9JdHjzVtcoxU+Tzl6DlxB61poOXqVaVBdO1Gj4wO4qVfpqct6L7XXABtsmCZV64GClzCZI293JHsagT27J0y/S6yiYoHMUtnUb7YSMyu3+jF6oyrDLFgmVCPJVj0OSXpQ0gvhy7ebLD67VmR4u03kQmDxG8lXerniASSyyy9FSrtfVaKY7b3MsfoNW+KORBTDqMldKoAI7sZQrnfa5kfSkCBYYfkgm44gKPZ0LLiPc83S4FrlhswmZk6clDlM0yIgbvoYZbxyQFgTGoqtIKRNud2BnsFmeFi0q9O/BcdZPHPU2rxz2UC3wYEXcY4aZZS+8tPumOvzXCkWO1Wspl3cvNjpYRK87JGbNxRKsCEHmMHF8BYDUt77UeRRKqOlg+ckb84ioZCgg3N+ujmFNEbNd46kkVzF+gDg+0jFDTrKVED3abldBYRKcr0KyFK0S8p4auri/mz9VJyu6bp0o6Xt1W1VlZnALTqlJdMcu7P4OWEu9u6hUkMXFYtdttrX4ENisVLwxeos8f1J2O1S7I8qib0w9AuMWfc8AvHWsFBpasOHxavZ5kCBthGa8+fWBSlUExj8G791w3tFf8WdL16jSNKLlBKZjtpgc4JLA0AgfvqTp4MVZlYZTjm548p7RLP+Uo6jpNq/mg0TwG6rS1aAACy8CwwwjU5r63Icqd6FOn2/nQLZYXf8axTM2iAuzU6w6be0Clc/SurZCww4jOAd3ZEvpVTfNSmaDc5Hb5p/LqjonGHNCQicCmZ2Y8MDc0Alo/T7sB9Rtw7JDoj4nbLDUQbujn8upWC8y0SSAYMh1HTJ3KuyLeBDSnGbHaTHjaZV/SGUpb8Ercn80LVksz02BLEXjsbWwJ1Ggj2jYTpwq9jjQfYTN9cD1ZSWOgWM2fzAu/eKz2e1gs3PVPtgTYaCPANnvrzHWLsPzAppEH9XrHuV/J6wLzPh9isZwc6i+KjLtXvlzY8GmzkhVR18Y7FSA/cAiGHHWPdAVveWV2h49XAbZpwyFxMKbumc222ox36NNoI0qb0U71eBaCjWP1gsQtenlLa/mZHet+XkWlaY2jRlj5BZt9NI2uRPKuZpWSBsYZ8C1NbCygHctj3lKg4/4a3pzrlnpN1tEEfhNb85SSKdmurEbxPqnixTqzg/9tOqA06MudGnXDm54f/kW8Ehj7QEQc+OdDoRblhDXeysfVrpYmQE0MeoNqqCltdwrBmxD9It5iblPvCbeoR7I884aV51DeJ5YWWW61t/pnnWb3IyVWO/dmCJPxDnemlW9xV6kAjGlnse3riPEkSobfF1mFekdcrzYy6y2de76EaCLek8WVkyl5c8VzpRBvY9mU86o+6VQTsOGv0GEzUZXI3k/7T8zwR8IIHPvzvzS8C69evXqNh7G4uAKPF6bhzcn0EGdoMeSAvnmrPjIvM2E+ydDESz9KQxUbRUz9b7vXVionm0FZaTLeBQB9FBXV76XFxaP5OXj8+DoWOpQ3VxQ2yzJ5QMQiLbXgdKoGHYY/1Oj05HSyJSa2pTYHFW+S8AKsvOKPcwaPyI4+/KAvAfOEvK7NYvf20PDDVOc9QMDvgni5eOnVF2EkTGCYWp15rziRfF1YOH4YRyUZJJYM/moUcjivO4R5RymOQQeSiJbyg+oMixFYXydvWSM9GnoLprnFHwaBxZsY3gWhxfR4++VIi4pL3+WfHl+l582puRK27dShPE4sdeofBBzA+wwVWLXeTFs0zZY+s5tLz7vwWvuKb0bJkwaUvmTiiCN5pUZ3xtiGx6Zo9URYGcFGYKJAiekwbqu3Np4H1+aieHXazLcPR768p3RDYoijeF0vjE2MNejMG/kaXhQBG+7w9bZY0WwIlFqGo4OQUmQ476tHz0+r0jXkozv1La9T8kqNJlXeREs83eGku+rj1aaL8DY4B3Wi1lTnAHNpeV97L/Scglv+9p3L+sjQ3uUXcTRvTmg0ofeq1el9mL2W2p+1JU20IatWSmL0MMb+1hpG4rbryvbCfi6Ed+G1b17ng4t79IXMySdzep/Gq3S8bpjVaT1YhDfDjWpKmiQV2gjIe0VHF95FRapWJjzSiOJdeMw8esWrDN7SD5IxPCaLZO5+GF++G98PDs6GOzvrOzv7w0YjXr4y6sDLZY3E5LRyF5fMgw2RKcgiHb2Pok3nx8ZqKHpeTMX7iui3s3pH7+K3DLkpuU/QCf71fbFUKsFFKeGxyP4dJuDd1Rs5RzWraqv1LLd0Z3Dxvu8q1eYmtitaptZNNigmku/JPpfu3JzxxYD/3cx9k9fMcOV7hG5XKnQJFfpHuRRQtSqfxPOq9bsHbOjg84duTifbSRnvu8qWOjn2ENBNtpuQt1xeOThYKaNsjuAAMZWNv76x7/h+pDuht2V3MGeMUmCVbiWfhDen1iurYjJk5FY6tnihQ8hXWisWkPnayY8jpsU0fV4pLZY8Zw7h45c7D+/RHFFfKIfhJuN1EyVaj/aAqBbL8Forhbcnb0uNFK+HN/CsKTFRQskyHbEu5BfvJ+SVSMYroyzJi/ejKp1Kp2zK32A9oUro3FNv+7MSiFfnPQiRU2nxXxnXPi1+oL9wE/Lmo1LZ+JKGVwqY3WwrbjT1x1hMvs+K80V79RYDlAdl7nN3al7MDG50c6UYLM9h/PgmrsVKQt6cG2Rh23CmpndLke0nySvUmbj+yG616sqN5IPISe0E+uwn8jlk5brM4akw51w6SMbrRpX0pqC2WfAu4sFcMPK+o+oMUVhHu+1emX/aTcx7knBu5egv/G4j6E+UVoi+dJaUd9cbLtn6wjSHkreShVQB/VVba692b7wYxHQZKLz7JXcMlo6iiOcyQTb5yLhj5/id8w4T8ipBVqs+app1egdf1Q05uu84L9y/LO7R4/cdY3s13skYH1r5eIcS4Wbu5kt5sRQO/OV7wIs8+3ct2XpiXrfSkel0OrRUYatT/m9QwAbNfNkcfrOl1K+JmuYnl2+jpAUUUKkqBfsZ9ZFysNSQ/BDPD/JJeXM5rT084zy0tbUsmEIbLNhAMz5y+0wfxkpPcbQzCpUv87AEkNUs4eZmUVfzo9L3D4o2s1+UhrzUSM7rxhwg2Vqb3ZtaV0OOJ+R9zv5vl3S0m6wx5laSi90UvDsltxInat8/FBs2R+7++mKU3cjr+w9lGFOlIGqJ6yQFr7RYtbGwuAV3pYxMF5btAF5sT/HcekkXcUmszhrvuiK6HyJFutP0FV79dndHRfj9Bp//ONJ4lbyh9O98Cn2WFotWkUf1lnWpYW2BgA1auKLGWRmxWHO3YvP84HhDHYwCWEqwLO80uKNRM33DW1f+ZcPQKlz/k4r3XM6uNOtQ3yA0RKwRtU/YwOGb8fLiFbKSqrPO21BLNnNcpX+UfLXIOxF06GGllmscfX+dijcnb250iLyjVFpomjMYzBtVtWliWuqzkjlfL68ecNzQPsSMGJClOaLwHkn6L2E+OhWvq9DyV6yeurQWeCSDdZd1mmo3j4Yfq86e+oaWA5Q+3MxBjUaz2X5e8i0wKgNtSMl7HriqWubBtEW/DsgX53wJuzmeuItY1UlSdfbwPn4/0vOixaMj6W6Ips8iuPgWGFcewdV5lY531wdbtc0WrmqBzgcHsCHay2gps0ort46aKsRaZy/va6ccHkd+ufOPX3IX+IHSh7tMSl4lpqQRR8s2aRbAW0mhivVkZPk0CptHNP/o9dhkGUkYbPh5M3cfQqPIo0XjG5G81FqzWKpkeD509AVrDWl5ZchhPdhmk68XB1PCLBXoroJ9vhKzCWbBPdqZhLGzn/eVf05ME1v5h5v6fhOxVOnLW1Bq1+8eGbQk/ZhPyXuuNEeL1fFqbpH0FHg31KUFeX9ZL5M4uPLxLtA5zwARl1SnxFLfO4ilSsyOo8gh7jrCQmz5yw9mYl+n5RUxtMMijho2QxI1BzaUzn0Y3b16u12vKTdsbebS8uYf6VfNfYdzP1JYsTjLJFgyQK4YVJV+3LFYSvhpqLff3My5FdxXKXndAVxvX1Z9q5xA84qhdcN6l3dJNHy9vK/cc4dImR6GcUMN1d0N5St94OWaMpvkvyPelb75TNJCat694NuvZdndyG5Hrn+yl5534VG5em+/weH+OvlGhzbM6ks3Xfr+NuzHX+dT855HLt6ynTXedCNXOtlNz5t/HfmNNxT4xvCHmL5jIT3vbuRvd//bOI18Q5Lh6+NdeIy8yIxUdKz8K/ydr/OpebWkP+C4MjZieHPpefkIDj2UaOroJnw0PeYn4C0OIn96w4hcBSimEBs6Pxip0cq872IErjILnIb3OPKnt2J49ybjjdZoZR7pLoE2p+Pdi+Q9NCKXPUoSXQXO/0ZqtFvQKP0gCXBT8UYb6L4R7Y52J+SNBv62GMv7mJ+QdzeONzMT3kjgO3eeO4T3cWFS3kgDTbajeRO5o5D+jVcJ9Dls/L5O15+T2CEBb3dqdxTWn/MqzGi59Sql3hHVgpWKN8ohka4xvTsK7b9aCHNLogJ/9D3GEU3AG+2AZ8obptOyWlUKcr+PC/mpeI+jY53Ivx5PyRsoYiXeuEsg3L8VL4j4Tx/vv0qh6vx6IT8t796v5fU0e6vxs9cbPb5eSN///KK8ey/Bi8SPQd63/FZvE12YoL/9t+RVkR/lZJJqraJvYPgb8lJkytwR1rnsSNaFSe9PSRtA/0xefvvRX1K8f8JtSInuQPr78ioNS+WTae+nCz6Zf/xevKLhgTbezIL3l/ujYPGu5P9f8K6JVGHn/wXvzqLSNjcb3mniycEL88rJ/xTG6m/Me3IwgbF60XwwM8N8PwL3Iv9reCHf786qnuM79mVfVXl9drzR9ZzuzOp1Pkt14VbZ9/Mz452uXpeCd/GgEXGsHSidsiuNlMfai9Vjt1+s3s5vkgo99Jn+lMcL1p/75GXmUxIcvreV5z99Wsbj/tOnT+VyivWCJp1fOIyZPzp+Md7y8m3xVjyZv//89XZJWwMcFyBcuv26XJ6Sdy9mvmwr2gHnXob3/pae6/1i+f4zgnq2Iijm3MXDlu6n4o12v1svNt8do4psGfriUlHbaSJgGwb457Y8OW/MfPepcfpC/QyRulzMBeMpj+WCi3hZlifldW8kDOOtbE9toJPwSgFqy0mKBfjg//fzoOvLt/zV20l5o6sb3Upcf87xpLzlr4rxuQe+2+X7+bJqhD99LQoC/GeZm7Ul+jxgFKfsRwrpz8lGO6TBhPaqvET/8jXgL/f3Mku6RYSvyF1EY8avwy1eB79Op+o3C3G/2F8XrfFJ++s8xy03Ph7FLN/i8HQvAwJ/nZ9fQuCiFOn8LX7t10nsVbS52tL6JycdwAG888IO64q5LL7ss3hliX38lgK730OJb1PzxrRf0f7Jq8y0EUcA77IyMm85cfnzErfJcBWkY4Yny1wf3FfpkM9pz1P2Awcfb/D+hWiDtTnR+P3qxg/w/6XbWwynpAdSyW65HCmwpsIwrJfKKXkHMebqP40rzzoyE3jgSF7FzboPFN57eMo1GzR6flEXsQqcoJ8/evjiHXX8/oWpUobg8RsQM7rnpQhSWOZP+JFb32VLxRvtfXGZFaMSZ7AGk/BSsUXI4V615LllKtbPqAAet3tfXErDexxnrq4N70r8E3ikwHhjORTYY5g+S8+zlCt6TBT68aXEvDHqDAskZ+n9dP0pFTo4nrwvBm4M5HPK9/I5HQS+uOrrbWLeaHWmi/YbvoWv0it0SPxcXsr5iGnmp0dOn1yhfvWPYLgKy5+T8karM79/8DpuACe7HzYwoym6SR5PffwhZllR4kABL85/SnY/bIw60103DH77/jQKHZEfLSsJLwuoy4sRvIgU8G0sy4jljVHnbVi0jt7P/hwzgDenyQfnl78uCfneBlVryqoOo0YvBbi3chLeQdzwveL378ekDInWK4jMf+fvoSY3H5ocf1U9bi4o3U/AGxc7swU4qD6/z0zlgqdbz7ysD1mMm3NLX+f9wHG8Mc43c8p5s5U4j5RkvZEpeD2f/wz6/x85LFZ+SpEvxFVy+BYybH2VOIU+niHvvC/RXbxfhuLI1/tymnwwLjWCe8vc9VVicsKYGGs63uWlkOuQqr4R64yYOrP1kWJDrGiXNB1vmB1LV7+KFW9fWQ9q9TlOoSPr0L9g/4W0hRy5IRJf3yymCh0t4N+AN068sIbsc0Vdvy5OoaNG8O8g381YdVbX63uKjaGjTLSYD/Xc2VwSxeaS+7KY31TmOUuL4h/+b5n1AfD3uTdKR61PGCdeuS+BWF80Zpoh0gdz3rOdC3aiF8Mz9KvDk/wOdmysDBtsmnt4djBsrK2tNYZrZ0Ocxx5e4Nv2G9iDdra/f0HXM9vJnwzxC8+Gw336Gnw+Jn6O873KgqpyPdUtMnGQxXhLO7xXsLRPV/3a4cvLYKsVYkOTyo7outrnHQ37JdrKAY0stBtiyNd/wjat0o5oUIOX4njjQit3VwLJexqnEeFRNJfvvlgsaB1OnC3khK0X2IwzZLz7DcHL+5F2+NsOymJxtHWxKk1JNHmsHPC2rfD1cndjz/3KI98ELjg8TZK8rDlyBU8c/nNydgEyOqPNRytMvgdrFw34L+h1fh+WIT27AL71xskJ6sBwP38xD2KGP5/gsp3D/HDlAC7H2kocb26QSeZ8Fd5KvMUKNVlcn/cRjrUKDucbeMolUOodygurCCFvCf+6P4/9ZmfUaIFcV+bLByDmf5YWD8r4fngZNHhtfoi9liW8MDG88cZK2SbHXd87G2uxwkyWy0v1toH/rtOFkujYO2CNhMhLrwYMWnjPWYnpAmVBfvxnhQ/1BtX0NXgjfCiGN16bleWflfXbK/EC3oyU7xA3CWGdr42yaPxdz1+s5NdPEO9A8i4qvHnO22CqsSAWnVxsUPke5NfjeAfx4g1Yrz6RgPeK0by42heansYKt10opZX8sAEcJcZ7wXlZYzD0jQ5Zs9rJCn2ZL591kl9Zo2+J5Y3XZhDvx6D9F57jBRys0ZL3BE4RgE7yjYP8vuj7BfZ9uAYXyFtyedf393fWGzgI9tkyhOCU4BkTOzijgzV4jPoMH47gTWCbMxvPT4H7pyQQcGDeIHnBuCAKKOeF8MVnYGWBEF2yzsvdDg7ufd5ieAFvuxAu/AJ5S+UdHBtR8h3Eizd0/5St+Gs1COf9Z37t5KRc2jkBZb3gC40KXsBaWQnipQEGChWA1z28Jzs76JmieGMjDb5MX+B+QNfxQWXgEJa8Z/swgPP7MPJ0fd5Bx9TQeRuw7dzBCrNNO8J9DzV95vd3RIzfuAkyn3g13gRZQ2CYJfUZdXAlv3am2Kt/or3aoaNa+l9pnxnbGnsvmC74vGuvGvkTsOvgn8J5kwxezxZ1+v5lCUZwgM1yecEUn6Fl9fgj1O31/L6PVyyZesLjs4sLJmrujxrYKN0I542v4VDjfB2+f1kliYB9Nkvyni3m13fyi2veeAM513gacEafDV1edLH8jpWLshJvYHxFH4THz4Mk4tW3mPTux9dPIOBBWHy1hkkNRkbDkhZP4iKreIeGyrtG48lFusECvo6X5gAuE48nGzSexFi0HCbfJLbKt2eqzvuxcprgknkDaZkvrGHY3ID/qPnC/L8pL16BHTpad6gu7KwcXJytlRsNDMdKkOyeABZqwc4Fyxf2UUPQca8E54MJwma6mdd19H6ahyQ1sMJ7gIANdMNDmQ+esUV0V1Rekeyx+3JWWPrbKC26+eAiCzGpXQ/iTYSrbfUUyHv9ppvksu0Vg/L9NZrvYE4jz/xA8gLjjrDGgveEZvUX7IaVHbFce55fkiELxC6CeGNui5RLAlcqMfvhJvJJOrCo5wwheh7u++o5B8M1Xs/Bfy/of1k9Zx/G+fo+rfms76xx6+XWc/BboAJ0EFDPSeB4A7dLDdrvOInJ0oDl/Qvu7Qli2rakLUzoPlPvSygt6v/Iep1b5PPtd5wIF9fXjN3f+WMlmUYrwD+9HptMmaGd7rqSZP/urWTfdlws/qL9uxNZZt/WoeH70SfTaNjT+pfsR5/E77LIKtF+9LArbkKNFvseF+d/Cu9n1gifS4aL29FXEvHitrjJvjKzyWJpuA1jadYHv9WjKILIer0TlwYG4AbyJrLRJMUNaC93FHc35aYhTSvaNr/LJuZdjekxhL3La3W2E+NesShvr5nxAb+zp+xRbkfeCHoVpM0hvDFRB66aDWsrj6xMwOblsxSuGLqdcUHbWy1RpBHFG+GUYO+Knlg3mS2QsnleLP5MXSZ0c2O2/jiJnt1OzBuSOMBa58reFWOvY5qtcMUOVm9Bt0y+ZHOvSkJby1LxPq/6i1lcj3FBbFtd4p3a6eKshTtw9/4Qy4/D1lQjK7hk9ZySl25erm8Y2xGiHcPGUE1FvLMXsRQubMCMl5s/tul2oX5bdRpsqyJ5dZuFewkJ0cL2x3T7Ara/jNgvd4ajuFg8l4WqDrUd7Kfr2v438bYqmhfnwMU3ODWxxxfbNMgR4gXtssVGrIPZKHVRqrKyXRduTFWnO1D71/LeCLNVMbww5rd8y91TN+CKF8FHcpuo45cnLvrjR5uehqP6pFYmaO/btLx8IzexlbBdtdj2Da54+dZu7ibQL0xcVAauO7Zq4trzHZtgV5geCa3gpOB9vhKBJaleAhOhjt6mO/ZVifrLl5kZyBhlG1RhpiZaumB2FmLnNfBEk/MqwGKIoEBHYqvct/Qit9CQjR2NuPgi4/ZY2Vvb7CmL+NM9fk1F3GZVll+fs5PzQv2u4kkd+O5+eG07I7bJTMemhkzJE89zUxLDx88Hnr3T1d0iMcQqjDsCt85sJulXrivZaXjBDV97gG0RWtGdHOkejvQ326qd3DzenRwZ1GN3b1OBsymelg9RvwRRFjWdwkr3rysxuLG82etnr4SbTLy4d5QMdHr0NaeqbBbh7E2ETGEVB0ScXrPwR0ZR4Izcs6jQrNVdKw3K/HydnZYXCnjXamRJTXWbGw2z426yWuj9aRfqVfWUGHJyaHyrBosB+yUdPugSPBuCmh4r3V/9+DE7PS+o9JMqYfyZKiOUYTuFv3S0/Q2FYnPmYiwqsJ577XHrj8IYRThiIYCWA7JQS/wg6T/FKnMyXgBWdjPnQ9Xh0WWLuBehLnImbRMUYB7sne+GrLkhXtw93xv4fQ9uM1ZoUa//Z8t/NU0VN5sENxEvWOnsoer7qoSZC7onlgVsSNqmEkCbYlUfWtWOJ7vaHBwD9a6y2Ahj3wXS40HIRC4zvlSVLPq46SgmukbMpoh0DpPhJuOFAo8LXC2MCXXDYD56NLqq0+1krTYLvlos5hrZb4NS083NzYF7wLPoKhkVsMMsIzWKpjyNEV5csXMR5PeJcBPyslhahFpVGmDhIKa/yg6L2i/itN1Q285MchBiObqAbTJmEVTd3WiMWjFbbJu0lf2vhBxJeXHbTZEPUxPNNhhl5LCdo0U9hsWGddNkpkSYb5IQlLCagmaHR5juOlyVTfa7/KoKt9uNzIgm5IXk4Ur6paopPC9e+arVyXC/j7gj3CfaqTVd91y1EtDi5lr1eq/nFsakgGt/1lhmbzH/w76bD12yfRpavZmGF6+hHMSdniP3CRsT7oBNqnAmj+1oTES3wXvAXdPieGsjZbs4d3Na4rBB22ahKzXSNIaXKeBhNrl0U/FCf5YcxBk1TyRSzngickdUi+8AbhV0kQUdzrigHqYcype8nsFstBg/ssiAQ7fyMTsbXkyXNrSiFtXiB8L9Bu5rqET1cG49Nw6qRg1iFjqM7UvbdGMmMPV1yS+Nc1vx+nTovnvOzoqX3kvaV0+0zVwuvfqO44lxHRxhQiJR5XH6HpNubplpmUjWxjI303CTjwtRaxhBzUp8V/99Gl2egBebt7a62kbQuLHqmJ5LS93CXrU3f5je2Fc/LHfYg1RZ3jXmXrzKTQMbuuADqzVZh9zKZq+zs+XFMObKFbFVhwiSZkrNDv3Hq7bsZNvqjpV+8XqyW0vucsk2LeY5UL3ALq4U7lXCmGoqXmoNXRGTWo3ZEjCeQbyohW9RX0cRw7et7z5MAQujnsXQqFEEMwg/07zsqMJdTX/yE/BidAkiloZamBKqui29Rs9EQ/8S4YNNT/Fe1W/h5PFbZOmXZPqnSSPI6XnRbGmjuNqmcq2q+8rS03rguXI12kCPPLz0Mln612B4RVThViY688l4UcTvDt3fz1je/EzKida1rCAD7SaNpuK2pQbX9aDStNxI7PDdZMKdnJde3tO+HhlTORQeWPprcT0Eu0yoM1EMdMdyHMeqVh/eBonTf+VIza2bUFWeULjT8GJAnd3Y1ompoTF7tZo9GnXouKYb8NJC/VhV12az6caNPAlyL0dHFgC1jVwp7fYG3lqS/QW8UNmCYawT225MWLW0EFFO6in+RojQKagCJm3TEUVBb06xvZWdwAm9EC8tfOjEpCUC4SYtw7TrTQlnuSWSZtNst9tjMbnH4isRk+OTTq/gc9mM9roy1RlPx5uldkMl5nsm2w9U1G1MF1o9VgBxXZXjbSWilXsaUGYsVjqhLsnxy3Z1yvOdlpc5fXUc8z2TH2RShC/UtCQvOKLEoV6n+QL6Hlsr7bJxm12d+myn52Uy3uh7do9+qJtN1wV1vK7ZOzLV3dK561GvYH/jBWT7UryM+PSwq5kuSGX0SQkzujLXE9vHX3qHbfcQFmKrPL3Imb4ML7/4W/0uIaEhYzO6AZB0Wj3brlU9F63b3+AX9Lfi5cRXW/3g8lzVbjet+IKdVqiHh/2t05ekfUleKH88Yd3sDZjrAGSS6aQry2bAICPs1RTRxWx5qZBRyqeg2BlCMpMeBNWYSfYFRTsLXopMaw4bh5SZTMR6uEFrKS8NOxNeKeXs+w2Us3f2LGr0ZlCuG7SavDoD2FnxUuZ3zF2eAvR2l2OTMCsFoN1tQD1l7u1dZVanNTNeWuqSIQJQH/b72xRc77rvbm/3+4dcqNQWVyozPKf/AzPNjRiN10X3AAAAAElFTkSuQmCC" alt="Logo Colegio María Montessori" style="height:60px;width:60px;object-fit:contain;">
+    <div>
+      <div class="sub">Corporación Educacional Colegio María Montessori · Arica · RBD 30005-5</div>
+      <h1>Sistema de Gestión PACI / PAI</h1>
+      <div style="font-size:9px;color:#555;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:.5px;">Unidad Técnico Pedagógica · Programa de Integración Escolar</div>
+    </div>
+  </div>
+  <div id="info-sync" style="font-size:10px;color:#555;font-family:'Segoe UI',Arial,sans-serif;">☁️ Datos guardados en Google Drive</div>
+</div>
+<div id="pantallaSelector">
+  <h2>Sistema de Gestión PACI / PAI</h2>
+  <p style="font-size:12px;color:#666;margin-top:-8px;">Los datos se guardan automáticamente en tu Google Drive</p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn-grande btn-nuevo" onclick="mostrarFormNuevo()">➕ Nuevo estudiante</button>
+    <button class="btn-grande btn-cargar" onclick="mostrarModal()">📂 Cargar estudiante</button>
+  </div>
+  <div id="info-guardados" style="font-size:11px;color:#888;margin-top:4px;"></div>
+</div>
+<div id="pantallaForm">
+  <div class="form-header">
+    <h2 id="formTitle">Nuevo PACI/PAI</h2>
+    <button class="btn-sm btn-back" onclick="volver()">← Volver</button>
+    <button class="btn-sm btn-save" onclick="guardarEstudiante()">☁️ Guardar en Drive</button>
+    <button class="btn-sm btn-pdf" onclick="generarPDF()">🖨️ PDF</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="mostrarTab(0,this)">I. Identificación</button>
+    <button class="tab" onclick="mostrarTab(1,this)">II. Tipo PACI</button>
+    <button class="tab" onclick="mostrarTab(2,this)">III. Adecuaciones</button>
+    <button class="tab" onclick="mostrarTab(3,this)">IV. OA Lenguaje</button>
+    <button class="tab" onclick="mostrarTab(4,this)">V. OA Matemática</button>
+    <button class="tab" onclick="mostrarTab(5,this)">VI. OA Historia</button>
+    <button class="tab" onclick="mostrarTab(6,this)">VII. OA Ciencias</button>
+    <button class="tab" onclick="mostrarTab(7,this)">VIII. Responsables</button>
+    <button class="tab" onclick="mostrarTab(8,this)">IX. Planes de intervención</button>
+    <button class="tab" onclick="mostrarTab(9,this)">X. Evaluaciones</button>
+  </div>
+  <!-- TAB 0 -->
+  <div class="seccion active" id="sec0">
+    <div class="card">
+      <div class="card-title">Datos del Establecimiento</div>
+      <div class="grid4" style="margin-bottom:8px;">
+        <div class="field" style="grid-column:span 2"><label>Nombre del establecimiento</label><input id="estab_nombre" value="Corporación Educacional Colegio María Montessori Arica"></div>
+        <div class="field"><label>RBD</label><input id="estab_rbd" value="30005-5"></div>
+        <div class="field"><label>Comuna</label><input id="estab_comuna" value="Arica"></div>
+      </div>
+      <div class="grid4">
+        <div class="field"><label>Director(a)</label><input id="estab_director" value="Fabiola Cádiz Moncada"></div>
+        <div class="field"><label>Coordinadora PIE</label><select id="estab_pie" onchange="rspDesde()"><option value="">— Seleccione —</option></select></div>
+        <div class="field"><label>Jefe UTP</label><input id="estab_utp" value="Eduardo Ossandón Llerena"></div>
+        <div class="field"><label>Profesor(a) Jefe</label><select id="estab_profjefe" onchange="rspDesde()"><option value="">— Seleccione —</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Datos del Estudiante</div>
+      <div class="grid3" style="margin-bottom:8px;">
+        <div class="field" style="grid-column:span 2"><label>Nombre completo *</label><input id="alu_nombre" placeholder="Apellido Apellido, Nombre(s)"></div>
+        <div class="field"><label>RUN</label><input id="alu_run" placeholder="12.345.678-9"></div>
+      </div>
+      <div class="grid4" style="margin-bottom:8px;">
+        <div class="field"><label>Fecha de nacimiento</label><input type="date" id="alu_fnac" onchange="calcEdadMarzo()"></div>
+        <div class="field"><label>Edad a marzo <span style="font-weight:400;color:#888;font-size:8px;">(calculada)</span></label><input id="alu_edad" readonly style="background:#f5f5f5;color:#333;cursor:default;" placeholder="Automática"></div>
+        <div class="field" style="grid-column:span 2"><label>Nombre apoderado</label><input id="alu_apoderado"></div>
+      </div>
+      <div class="grid3" style="margin-bottom:8px;">
+        <div class="field"><label>Teléfono</label><input id="alu_telefono"></div>
+        <div class="field"><label>Curso</label>
+          <select id="alu_curso"><option value="">— Seleccionar —</option>
+            <option>1° Básico A</option><option>1° Básico B</option><option>1° Básico C</option>
+            <option>2° Básico A</option><option>2° Básico B</option><option>2° Básico C</option>
+            <option>3° Básico A</option><option>3° Básico B</option><option>3° Básico C</option>
+            <option>4° Básico A</option><option>4° Básico B</option><option>4° Básico C</option>
+            <option>5° Básico A</option><option>5° Básico B</option><option>5° Básico C</option>
+            <option>6° Básico A</option><option>6° Básico B</option><option>6° Básico C</option>
+            <option>7° Básico A</option><option>7° Básico B</option><option>7° Básico C</option>
+            <option>8° Básico A</option><option>8° Básico B</option><option>8° Básico C</option>
+          </select>
+        </div>
+        <div class="field"><label>Año lectivo</label><input id="alu_anio" value="2026"></div>
+      </div>
+      <div class="grid2" style="margin-bottom:8px;">
+        <div class="field"><label>Tipo NEE</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="nee_tipo" value="NEET"> NEET (Transitoria)</label>
+            <label class="radio-item"><input type="radio" name="nee_tipo" value="NEEP"> NEEP (Permanente)</label>
+          </div>
+        </div>
+        <div class="field"><label>¿Pertenece al PIE?</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="pie" value="SI"> Sí</label>
+            <label class="radio-item"><input type="radio" name="pie" value="NO"> No</label>
+          </div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Diagnóstico principal</label><input id="alu_diag" placeholder="ej: Trastorno del Espectro Autista"></div>
+        <div class="field"><label>Diagnóstico secundario</label><input id="alu_diag2"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Antecedentes Relevantes</div>
+      <div class="grid2">
+        <div class="field">
+          <label>Antecedentes de salud</label>
+          <div class="check-group" style="margin-bottom:5px;">
+            <label class="check-item"><input type="checkbox" id="sal_diag"> Presenta diagnósticos médicos</label>
+            <label class="check-item"><input type="checkbox" id="sal_nodiag" checked> No presenta diagnósticos médicos</label>
+            <label class="check-item"><input type="checkbox" id="sal_med"> Toma medicamentos</label>
+            <label class="check-item"><input type="checkbox" id="sal_nomed" checked> No toma medicamentos</label>
+          </div>
+          <input id="sal_cual" placeholder="Indicar si aplica">
+        </div>
+        <div class="field">
+          <label>Antecedentes escolares</label>
+          <div class="radio-group" style="margin-bottom:5px;">
+            <label class="radio-item"><input type="radio" name="repite" value="NO" checked> No repite</label>
+            <label class="radio-item"><input type="radio" name="repite" value="SI"> Repitente <input id="repite_cual" style="width:55px;border:1px solid #ddd;border-radius:3px;padding:2px 4px;font-size:10px;" placeholder="¿cuál?"></label>
+          </div>
+          <label style="font-size:9px;font-weight:700;color:#555;">Estilo aprendizaje:</label>
+          <div class="check-group" style="margin-bottom:4px;">
+            <label class="check-item"><input type="checkbox" id="est_vis"> Visual</label>
+            <label class="check-item"><input type="checkbox" id="est_aud"> Auditivo</label>
+            <label class="check-item"><input type="checkbox" id="est_kin"> Kinestésico</label>
+          </div>
+          <label style="font-size:9px;font-weight:700;color:#555;">Ritmo de aprendizaje:</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="ritmo" value="LENTO"> Lento</label>
+            <label class="radio-item"><input type="radio" name="ritmo" value="MODERADO"> Moderado</label>
+            <label class="radio-item"><input type="radio" name="ritmo" value="RÁPIDO"> Rápido</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 1 -->
+  <div class="seccion" id="sec1">
+    <div class="card">
+      <div class="card-title">Tipo de Documento</div>
+      <div class="radio-group" style="margin-bottom:11px;">
+        <label class="radio-item"><input type="radio" name="tipo_doc" value="PACI" checked> PACI – Plan de Adecuación Curricular Individual</label>
+        <label class="radio-item"><input type="radio" name="tipo_doc" value="PAI"> PAI – Plan de Apoyo Individual</label>
+      </div>
+      <div class="card-title">Tiempo de Aplicación</div>
+      <div class="check-group" style="margin-bottom:8px;">
+        <label class="check-item"><input type="checkbox" id="ta_anual"> Anual</label>
+        <label class="check-item"><input type="checkbox" id="ta_1sem"> 1er Semestre</label>
+        <label class="check-item"><input type="checkbox" id="ta_2sem"> 2do Semestre</label>
+        <label class="check-item"><input type="checkbox" id="ta_unidad"> Por unidad</label>
+        <label class="check-item"><input type="checkbox" id="ta_trim"> Trimestral</label>
+        <label class="check-item"><input type="checkbox" id="ta_mensual"> Mensual</label>
+      </div>
+      <div class="field"><label>Otros</label><input id="ta_otro"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Asignaturas donde se Aplicará</div>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" id="as_len"> Lenguaje y Comunicación</label>
+        <label class="check-item"><input type="checkbox" id="as_mat"> Matemática</label>
+        <label class="check-item"><input type="checkbox" id="as_cn"> Ciencias Naturales</label>
+        <label class="check-item"><input type="checkbox" id="as_hg"> Historia y Geografía</label>
+        <label class="check-item"><input type="checkbox" id="as_ing"> Inglés</label>
+        <label class="check-item"><input type="checkbox" id="as_av"> Artes Visuales</label>
+        <label class="check-item"><input type="checkbox" id="as_ef"> Educación Física y Salud</label>
+        <label class="check-item"><input type="checkbox" id="as_mus"> Música</label>
+        <label class="check-item"><input type="checkbox" id="as_rel"> Religión</label>
+        <label class="check-item"><input type="checkbox" id="as_tall"> Taller</label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recursos Humanos</div>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" id="rh_prof"> Profesor de aula</label>
+        <label class="check-item"><input type="checkbox" id="rh_dif"> Prof. Ed. Diferencial</label>
+        <label class="check-item"><input type="checkbox" id="rh_psico"> Psicólogo</label>
+        <label class="check-item"><input type="checkbox" id="rh_psicoped"> Psicopedagogo</label>
+        <label class="check-item"><input type="checkbox" id="rh_kine"> Kinesiólogo</label>
+        <label class="check-item"><input type="checkbox" id="rh_fono"> Fonoaudiólogo(a)</label>
+        <label class="check-item"><input type="checkbox" id="rh_to"> Terapeuta Ocupacional</label>
+        <label class="check-item"><input type="checkbox" id="rh_at"> Asistente técnico</label>
+        <label class="check-item"><input type="checkbox" id="rh_mon"> Monitor/Asistente de aula</label>
+        <label class="check-item"><input type="checkbox" id="rh_int"> Intérprete de señas</label>
+        <label class="check-item"><input type="checkbox" id="rh_comp"> Compañero tutor</label>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 2 -->
+  <div class="seccion" id="sec2">
+    <div class="card">
+      <div class="card-title">Adecuaciones de Acceso — Decreto N°83/2015</div>
+      <div class="grid3">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px;">Presentación de la información</div>
+          <div class="check-group" style="flex-direction:column;">
+            <label class="check-item"><input type="checkbox" id="ac_aud"> Auditiva</label>
+            <label class="check-item"><input type="checkbox" id="ac_vis"> Visual</label>
+            <label class="check-item"><input type="checkbox" id="ac_corp"> Corporal y táctil</label>
+            <label class="check-item"><input type="checkbox" id="ac_e1"> Ampliación letra/imágenes</label>
+            <label class="check-item"><input type="checkbox" id="ac_e2"> Videos, animaciones, canciones</label>
+            <label class="check-item"><input type="checkbox" id="ac_e3"> Ayudas técnicas (lupa, multimedia)</label>
+            <label class="check-item"><input type="checkbox" id="ac_e4"> Uso de textos escritos</label>
+            <label class="check-item"><input type="checkbox" id="ac_e5"> Uso de textos hablados</label>
+            <label class="check-item"><input type="checkbox" id="ac_e6"> Medios audiovisuales</label>
+          </div>
+          <input id="ac_e_otro" style="margin-top:5px;width:100%;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:11px;" placeholder="Otras estrategias...">
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px;">Formas de respuesta</div>
+          <div class="check-group" style="flex-direction:column;">
+            <label class="check-item"><input type="checkbox" id="ac_pc"> PC o Tablet/App</label>
+            <label class="check-item"><input type="checkbox" id="ac_esc"> Texto escrito</label>
+            <label class="check-item"><input type="checkbox" id="ac_ilu"> Ilustración</label>
+            <label class="check-item"><input type="checkbox" id="ac_mus2"> Música/expresión corporal</label>
+          </div>
+          <input id="ac_resp_otro" style="margin-top:5px;width:100%;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:11px;" placeholder="Otras...">
+          <div style="font-size:10px;font-weight:700;color:#555;margin:7px 0 3px;">Organización del tiempo</div>
+          <div class="check-group" style="flex-direction:column;">
+            <label class="check-item"><input type="checkbox" id="ac_tarea"> En la tarea o actividad</label>
+            <label class="check-item"><input type="checkbox" id="ac_eval"> En la evaluación</label>
+            <label class="check-item"><input type="checkbox" id="ac_fuera"> Tiempo fuera</label>
+          </div>
+          <input id="ac_tiempo_otro" style="margin-top:5px;width:100%;padding:4px;border:1px solid #ddd;border-radius:4px;font-size:11px;" placeholder="Otras...">
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px;">Adecuaciones en OA</div>
+          <div class="check-group" style="flex-direction:column;">
+            <label class="check-item"><input type="checkbox" id="oa_obj"> Plantear objetivos alcanzables</label>
+            <label class="check-item"><input type="checkbox" id="oa_peq"> Metas pequeñas</label>
+            <label class="check-item"><input type="checkbox" id="oa_amp"> Metas amplias</label>
+            <label class="check-item"><input type="checkbox" id="pri_oral"> Comunicación oral</label>
+            <label class="check-item"><input type="checkbox" id="pri_gest"> Comunicación gestual</label>
+            <label class="check-item"><input type="checkbox" id="pri_auto"> Autonomía e independencia</label>
+            <label class="check-item"><input type="checkbox" id="tmp_prol"> Prolongación</label>
+            <label class="check-item"><input type="checkbox" id="en_pic"> Uso de pictogramas</label>
+            <label class="check-item"><input type="checkbox" id="en_eco"> Currículum ecológico-funcional</label>
+            <label class="check-item"><input type="checkbox" id="eli_sev"> Eliminación: Severidad NEE</label>
+            <label class="check-item"><input type="checkbox" id="eli_bas"> Eliminación: Aprendizajes básicos</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Observaciones Generales</div>
+      <textarea id="obs_general" style="width:100%;min-height:80px;" placeholder="Observaciones relevantes del plan..."></textarea>
+    </div>
+  </div>
+  <!-- TAB 3: OA LENGUAJE -->
+  <div class="seccion" id="sec3">
+    <div class="card">
+      <div class="card-title">Selección de OA – Lenguaje y Comunicación</div>
+      <div id="oa-panel-len"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">OA Seleccionados – Lenguaje</div>
+      <div id="oa-sel-len" class="oa-sel-panel"><p style="font-size:12px;color:#888;">Sin OA seleccionados aún.</p></div>
+      <div class="field" style="margin-top:8px;"><label>Observaciones pedagógicas – Lenguaje</label>
+        <textarea id="obs_len" placeholder="Descripción de las adecuaciones aplicadas en Lenguaje..."></textarea>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 4: OA MATEMÁTICA -->
+  <div class="seccion" id="sec4">
+    <div class="card">
+      <div class="card-title">Selección de OA – Matemática</div>
+      <div id="oa-panel-mat"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">OA Seleccionados – Matemática</div>
+      <div id="oa-sel-mat" class="oa-sel-panel"><p style="font-size:12px;color:#888;">Sin OA seleccionados aún.</p></div>
+      <div class="field" style="margin-top:8px;"><label>Observaciones pedagógicas – Matemática</label>
+        <textarea id="obs_mat" placeholder="Descripción de las adecuaciones aplicadas en Matemática..."></textarea>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 5: OA HISTORIA -->
+  <div class="seccion" id="sec5">
+    <div class="card">
+      <div class="card-title">Selección de OA – Historia, Geografía y Ciencias Sociales</div>
+      <div id="oa-panel-hg"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">OA Seleccionados – Historia y Geografía</div>
+      <div id="oa-sel-hg" class="oa-sel-panel"><p style="font-size:12px;color:#888;">Sin OA seleccionados aún.</p></div>
+      <div class="field" style="margin-top:8px;"><label>Observaciones pedagógicas – Historia y Geografía</label>
+        <textarea id="obs_hg" placeholder="Descripción de las adecuaciones aplicadas en Historia, Geografía y Ciencias Sociales..."></textarea>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 6: OA CIENCIAS -->
+  <div class="seccion" id="sec6">
+    <div class="card">
+      <div class="card-title">Selección de OA – Ciencias Naturales</div>
+      <div id="oa-panel-cn"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">OA Seleccionados – Ciencias Naturales</div>
+      <div id="oa-sel-cn" class="oa-sel-panel"><p style="font-size:12px;color:#888;">Sin OA seleccionados aún.</p></div>
+      <div class="field" style="margin-top:8px;"><label>Observaciones pedagógicas – Ciencias Naturales</label>
+        <textarea id="obs_cn" placeholder="Descripción de las adecuaciones aplicadas en Ciencias Naturales..."></textarea>
+      </div>
+    </div>
+  </div>
+  <!-- TAB 7: RESPONSABLES -->
+  <div class="seccion" id="sec7">
+    <div class="card">
+      <div class="card-title">IV. Identificación y Rol de Responsables</div>
+      <input type="hidden" id="resp_json">
+      <p class="rsp-ayuda">Marque los responsables involucrados en el PACI. Al marcar cada casilla se despliega el nombre y las tareas a ejecutar, que pueden ajustarse a cada estudiante.</p>
+      <div id="rsp_roles"></div>
+    </div>
+  </div>
+  <!-- TAB 8: PLANES DE INTERVENCIÓN -->
+  <div class="seccion" id="sec8">
+
+    <div class="card">
+      <div class="card-title">V. Planes de intervención</div>
+      <p class="rsp-ayuda">Marque los especialistas que intervienen. El nombre se toma de la pestaña Responsables.</p>
+      <div id="rsp_planes"></div>
+    </div>
+
+    <!-- FAMILIA -->
+    <div class="card">
+      <div class="card-title">Estrategias y Acciones de la Familia</div>
+      <textarea id="familia_estrategias" style="width:100%;min-height:70px;" placeholder="Compromisos y acciones que asume la familia para apoyar el proceso de intervención."></textarea>
+    </div>
+
+  </div><!-- TAB 9: EVALUACIONES -->
+  <div class="seccion" id="sec9">
+    <div class="card">
+      <div class="card-title">Próximas Evaluaciones</div>
+      <div style="display:grid;grid-template-columns:2fr 1fr 3fr auto;gap:6px;margin-bottom:4px;">
+        <div style="font-size:9px;font-weight:700;color:#555;">Asignatura</div>
+        <div style="font-size:9px;font-weight:700;color:#555;">Fecha</div>
+        <div style="font-size:9px;font-weight:700;color:#555;">Contenidos clave</div><div></div>
+      </div>
+      <div id="eval-rows"></div>
+      <button class="btn-add" onclick="agregarEval()">+ Agregar evaluación</button>
+    </div>
+  </div>
+</div>
+<div id="modal">
+  <div id="modal-box">
+    <h3>Seleccionar estudiante</h3>
+    <div id="modal-list"></div>
+    <button class="modal-btn-cancel" onclick="cerrarModal()">Cancelar</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+function calcEdadMarzo(){
+  const fnac=document.getElementById('alu_fnac').value;
+  const anio=parseInt(document.getElementById('alu_anio')?.value)||new Date().getFullYear();
+  if(!fnac){document.getElementById('alu_edad').value='';return;}
+  const nac=new Date(fnac+'T00:00:00');
+  const marzo=new Date(anio,2,1); // 1 de marzo del año lectivo
+  let edad=marzo.getFullYear()-nac.getFullYear();
+  const m=marzo.getMonth()-nac.getMonth();
+  if(m<0||(m===0&&marzo.getDate()<nac.getDate()))edad--;
+  document.getElementById('alu_edad').value=edad+' años';
+}
+// Dirección del servicio (Apps Script /exec). Solo se usa cuando la página está alojada fuera de Google (p. ej. utp360.cl/PACI).
+const API_URL='https://script.google.com/macros/s/AKfycbwtYtdvYupiZZ0aXTMzYQg6w8WVkT8KzsdRnzXKnJjSZNPgmdIMAXdMcvKp3zsfujeq/exec';
+function serverCall(fn,...args){
+  // Dentro de Apps Script: llamada directa (sin cambios)
+  if(window.google&&google.script&&google.script.run){
+    return new Promise((resolve,reject)=>{google.script.run.withSuccessHandler(r=>resolve(r)).withFailureHandler(e=>reject(e))[fn](...args);});
+  }
+  // Alojada fuera de Google: POST de texto simple (no requiere permisos CORS previos) y respuesta JSON
+  if(!API_URL)return Promise.reject(new Error('Falta configurar API_URL en la página.'));
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args}),redirect:'follow',credentials:'omit'})
+    .then(r=>{if(!r.ok)throw new Error('Error de conexión ('+r.status+')');return r.json();});
+}
+
+const LENGUAJE=[
+  {id:"L1",prog:"Prog. 1: Producción Oral",eje:"Comunicación Oral",oas:[
+    {id:"L1_1B_21",n:"1° Básico",c:"OA_21",d:"Participar activamente en conversaciones grupales: respetando turnos, demostrando interés, expresando ideas u opiniones."},
+    {id:"L1_1B_22",n:"1° Básico",c:"OA_22",d:"Interactuar de acuerdo con las convenciones sociales: saludar, presentarse, preguntar, expresar opiniones, fórmulas de cortesía."},
+    {id:"L1_2B_25",n:"2° Básico",c:"OA_25",d:"Participar activamente en conversaciones grupales: manteniendo el foco, formulando preguntas, mostrando empatía, respetando turnos."},
+    {id:"L1_3B_26",n:"3° Básico",c:"OA_26",d:"Participar activamente en conversaciones grupales: manteniendo el foco, formulando preguntas, mostrando empatía."},
+    {id:"L1_4B_25",n:"4° Básico",c:"OA_25",d:"Participar activamente en conversaciones grupales: manteniendo el foco, fundamentando opiniones, mostrando empatía."},
+    {id:"L1_5B_26",n:"5° Básico",c:"OA_26",d:"Dialogar para compartir y desarrollar ideas y buscar acuerdos: manteniendo el foco, aceptando sugerencias, mostrando acuerdo o desacuerdo con respeto."},
+    {id:"L1_6B_27",n:"6° Básico",c:"OA_27",d:"Dialogar para compartir y desarrollar ideas y buscar acuerdos: complementando ideas, aceptando sugerencias, asegurando coherencia."},
+  ]},
+  {id:"L2",prog:"Prog. 2: Comprensión Oral",eje:"Comunicación Oral",oas:[
+    {id:"L2_1B_17",n:"1° Básico",c:"OA_17",d:"Comprender y disfrutar versiones completas de obras de la literatura narradas o leídas por un adulto."},
+    {id:"L2_1B_18",n:"1° Básico",c:"OA_18",d:"Comprender textos orales (explicaciones, instrucciones, relatos, anécdotas) para obtener información."},
+    {id:"L2_2B_23",n:"2° Básico",c:"OA_23",d:"Comprender textos orales para obtener información e identificando el propósito."},
+    {id:"L2_3B_24",n:"3° Básico",c:"OA_24",d:"Comprender textos orales (instrucciones, noticias, documentales, relatos) para obtener información."},
+    {id:"L2_4B_23",n:"4° Básico",c:"OA_23",d:"Comprender textos orales (instrucciones, noticias, documentales, entrevistas, relatos) para obtener información."},
+    {id:"L2_5B_24",n:"5° Básico",c:"OA_24",d:"Comprender textos orales (instrucciones, noticias, documentales, entrevistas, testimonios, relatos, reportajes) para obtener información."},
+    {id:"L2_6B_24",n:"6° Básico",c:"OA_24",d:"Comprender textos orales (instrucciones, noticias, documentales, entrevistas, relatos, reportajes) para obtener información."},
+  ]},
+  {id:"L3",prog:"Prog. 3: Lectura Inicial",eje:"Lectura",oas:[
+    {id:"L3_1B_1",n:"1° Básico",c:"OA_1",d:"Reconocer que los textos escritos transmiten mensajes y son escritos por alguien para cumplir un propósito."},
+    {id:"L3_1B_2",n:"1° Básico",c:"OA_2",d:"Reconocer que las palabras son unidades de significado separadas por espacios en el texto escrito."},
+    {id:"L3_1B_3",n:"1° Básico",c:"OA_3",d:"Identificar los sonidos que componen las palabras (conciencia fonológica): reconociéndolos, separándolos y combinando sus fonemas y sílabas."},
+    {id:"L3_1B_4",n:"1° Básico",c:"OA_4",d:"Leer palabras aisladas y en contexto, aplicando su conocimiento de la correspondencia letra-sonido."},
+    {id:"L3_2B_1",n:"2° Básico",c:"OA_1",d:"Leer textos significativos que incluyan palabras con combinaciones ce-ci, que-qui, ge-gi, gue-gui, güe-güi, hiatos y diptongos."},
+  ]},
+  {id:"L4",prog:"Prog. 4: Comprensión de Lectura",eje:"Lectura",oas:[
+    {id:"L4_1B_6",n:"1° Básico",c:"OA_6",d:"Comprender textos aplicando estrategias: relacionar con experiencias/conocimientos, visualizar, formular preguntas."},
+    {id:"L4_1B_8",n:"1° Básico",c:"OA_8",d:"Demostrar comprensión de narraciones: extrayendo información explícita e implícita, respondiendo preguntas."},
+    {id:"L4_2B_3",n:"2° Básico",c:"OA_3",d:"Comprender textos aplicando estrategias: relacionar, visualizar, hacer preguntas mientras se lee."},
+    {id:"L4_2B_5",n:"2° Básico",c:"OA_5",d:"Demostrar comprensión de las narraciones leídas: extrayendo información, reconstruyendo la secuencia, describiendo personajes."},
+    {id:"L4_3B_2",n:"3° Básico",c:"OA_2",d:"Comprender textos aplicando estrategias: relacionar, releer, recapitular, visualizar, formular preguntas, subrayar información relevante."},
+    {id:"L4_3B_4",n:"3° Básico",c:"OA_4",d:"Profundizar su comprensión de las narraciones leídas: extrayendo información, reconstruyendo la secuencia, describiendo personajes y ambiente."},
+    {id:"L4_4B_2",n:"4° Básico",c:"OA_2",d:"Comprender textos aplicando estrategias: releer, recapitular, subrayar, organizar en esquemas, hacer inferencias, interpretar lenguaje figurado."},
+    {id:"L4_4B_4",n:"4° Básico",c:"OA_4",d:"Profundizar comprensión de narraciones leídas: extrayendo información, describiendo personajes y ambientes, determinando consecuencias."},
+    {id:"L4_5B_2",n:"5° Básico",c:"OA_2",d:"Comprender textos aplicando estrategias: identificar ideas más importantes, formular preguntas, releer, organizar en esquemas."},
+    {id:"L4_5B_4",n:"5° Básico",c:"OA_4",d:"Analizar aspectos relevantes de narraciones leídas: actitudes y acciones de personajes, ambiente y costumbres, lenguaje figurado."},
+    {id:"L4_6B_2",n:"6° Básico",c:"OA_2",d:"Comprender textos aplicando estrategias: releer, resumir, organizar en esquemas, hacer inferencias, comparar entre dos textos."},
+    {id:"L4_6B_4",n:"6° Básico",c:"OA_4",d:"Analizar aspectos relevantes de narraciones leídas: identificando acciones principales, actitudes de personajes, lenguaje figurado."},
+  ]},
+  {id:"L5",prog:"Prog. 5: Interés por la Lectura",eje:"Lectura",oas:[
+    {id:"L5_1B_11",n:"1° Básico",c:"OA_11",d:"Desarrollar el gusto por la lectura, explorando libros y sus ilustraciones."},
+    {id:"L5_2B_8",n:"2° Básico",c:"OA_8",d:"Desarrollar el gusto por la lectura, leyendo habitualmente diversos textos."},
+    {id:"L5_3B_7",n:"3° Básico",c:"OA_7",d:"Desarrollar el gusto por la lectura, leyendo habitualmente diversos textos."},
+    {id:"L5_4B_7",n:"4° Básico",c:"OA_7",d:"Desarrollar el gusto por la lectura, leyendo habitualmente diversos textos."},
+    {id:"L5_5B_9",n:"5° Básico",c:"OA_9",d:"Desarrollar el gusto por la lectura, leyendo habitualmente diversos textos."},
+    {id:"L5_6B_9",n:"6° Básico",c:"OA_9",d:"Desarrollar el gusto por la lectura, leyendo habitualmente diversos textos."},
+  ]},
+  {id:"L6",prog:"Prog. 6: Escritura Libre",eje:"Escritura",oas:[
+    {id:"L6_1B_13",n:"1° Básico",c:"OA_13",d:"Experimentar con la escritura para comunicar hechos, ideas y sentimientos."},
+    {id:"L6_2B_12",n:"2° Básico",c:"OA_12",d:"Escribir frecuentemente para desarrollar la creatividad: poemas, diarios, anécdotas, cartas."},
+    {id:"L6_3B_12",n:"3° Básico",c:"OA_12",d:"Escribir frecuentemente para desarrollar la creatividad: poemas, diarios, cuentos, anécdotas, cartas."},
+    {id:"L6_4B_11",n:"4° Básico",c:"OA_11",d:"Escribir frecuentemente para desarrollar la creatividad: poemas, diarios, cuentos, anécdotas, cartas, noticias."},
+    {id:"L6_5B_13",n:"5° Básico",c:"OA_13",d:"Escribir frecuentemente para desarrollar la creatividad: poemas, diarios, cuentos, anécdotas, cartas, blogs."},
+    {id:"L6_6B_13",n:"6° Básico",c:"OA_13",d:"Escribir frecuentemente para desarrollar la creatividad: poemas, diarios, cuentos, anécdotas, cartas, blogs."},
+  ]},
+  {id:"L7",prog:"Prog. 7: Escritura Guiada",eje:"Escritura",oas:[
+    {id:"L7_1B_14",n:"1° Básico",c:"OA_14",d:"Escribir oraciones completas para transmitir mensajes."},
+    {id:"L7_1B_15",n:"1° Básico",c:"OA_15",d:"Escribir con letra clara, separando las palabras con un espacio."},
+    {id:"L7_2B_13",n:"2° Básico",c:"OA_13",d:"Escribir creativamente narraciones que tengan inicio, desarrollo y desenlace."},
+    {id:"L7_3B_13",n:"3° Básico",c:"OA_13",d:"Escribir creativamente narraciones que incluyan secuencia lógica, inicio, desarrollo y desenlace, conectores adecuados."},
+    {id:"L7_4B_12",n:"4° Básico",c:"OA_12",d:"Escribir creativamente narraciones que incluyan secuencia lógica, descripciones, conectores, lenguaje expresivo."},
+    {id:"L7_5B_14",n:"5° Básico",c:"OA_14",d:"Escribir creativamente narraciones con estructura clara, conectores adecuados, descripciones y diálogo."},
+    {id:"L7_6B_14",n:"6° Básico",c:"OA_14",d:"Escribir creativamente narraciones con estructura clara, coherencia en todas sus oraciones, descripciones y diálogo."},
+  ]},
+  {id:"L8",prog:"Prog. 8: Manejo de la Lengua",eje:"Escritura",oas:[
+    {id:"L8_2B_19",n:"2° Básico",c:"OA_19",d:"Comprender la función de los artículos, sustantivos y adjetivos en textos orales y escritos, y reemplazarlos o combinarlos."},
+    {id:"L8_2B_20",n:"2° Básico",c:"OA_20",d:"Identificar el género y número de las palabras para asegurar la concordancia en sus escritos."},
+    {id:"L8_4B_20",n:"4° Básico",c:"OA_20",d:"Comprender la función de los verbos en textos orales y escritos, y usarlos manteniendo la concordancia con el sujeto."},
+    {id:"L8_5B_20",n:"5° Básico",c:"OA_20",d:"Comprender la función de los verbos en textos orales y escritos, y usarlos manteniendo la concordancia con el sujeto."},
+    {id:"L8_6B_20",n:"6° Básico",c:"OA_20",d:"Comprender la función de los verbos en textos orales y escritos, y usarlos manteniendo la concordancia con el sujeto."},
+  ]},
+];
+
+const MATEMATICA=[
+  {id:"M1",prog:"Prog. 1: Número Natural",eje:"Números y Operaciones",oas:[
+    {id:"M1_1B_1",n:"1° Básico",c:"OA_1",d:"Contar números del 0 al 100 de 1 en 1, de 2 en 2, de 5 en 5 y de 10 en 10, hacia adelante y hacia atrás."},
+    {id:"M1_1B_3",n:"1° Básico",c:"OA_3",d:"Leer números del 0 al 20 y representarlos en forma concreta, pictórica y simbólica."},
+    {id:"M1_1B_6",n:"1° Básico",c:"OA_6",d:"Componer y descomponer números del 0 a 20 de manera aditiva."},
+    {id:"M1_2B_1",n:"2° Básico",c:"OA_1",d:"Contar números del 0 al 1.000 de 2 en 2, de 5 en 5, de 10 en 10 y de 100 en 100 hacia adelante y hacia atrás."},
+    {id:"M1_2B_2",n:"2° Básico",c:"OA_2",d:"Leer números del 0 al 100 y representarlos en forma concreta, pictórica y simbólica."},
+    {id:"M1_3B_2",n:"3° Básico",c:"OA_2",d:"Leer números hasta 1.000 y representarlos en forma concreta, pictórica y simbólica."},
+    {id:"M1_3B_5",n:"3° Básico",c:"OA_5",d:"Identificar y describir las unidades, las decenas y las centenas en números del 0 al 1.000."},
+    {id:"M1_4B_1",n:"4° Básico",c:"OA_1",d:"Representar y describir números del 0 al 10.000: leyéndolos, representándolos, comparándolos, identificando el valor posicional."},
+    {id:"M1_5B_1",n:"5° Básico",c:"OA_1",d:"Representar y describir números naturales de hasta más de 6 dígitos y menores que 1.000 millones."},
+  ]},
+  {id:"M2",prog:"Prog. 2: Adición y Sustracción",eje:"Números y Operaciones",oas:[
+    {id:"M2_1B_7",n:"1° Básico",c:"OA_7",d:"Describir y aplicar estrategias de cálculo mental para las adiciones y las sustracciones hasta 20."},
+    {id:"M2_1B_9",n:"1° Básico",c:"OA_9",d:"Demostrar que comprenden la adición y la sustracción de números del 0 al 20, usando representaciones concretas y pictóricas."},
+    {id:"M2_2B_6",n:"2° Básico",c:"OA_6",d:"Describir y aplicar estrategias de cálculo mental para adiciones y sustracciones hasta 20."},
+    {id:"M2_2B_9",n:"2° Básico",c:"OA_9",d:"Demostrar que comprende la adición y la sustracción en el ámbito del 0 al 100, aplicando algoritmo sin considerar reserva."},
+    {id:"M2_3B_6",n:"3° Básico",c:"OA_6",d:"Demostrar que comprenden la adición y la sustracción de números del 0 al 1.000, aplicando los algoritmos con y sin reserva."},
+    {id:"M2_4B_3",n:"4° Básico",c:"OA_3",d:"Demostrar que comprenden la adición y la sustracción de números hasta 1.000: usando estrategias, estimando, resolviendo problemas, aplicando algoritmos."},
+  ]},
+  {id:"M3",prog:"Prog. 3: Multiplicación y División",eje:"Números y Operaciones",oas:[
+    {id:"M3_2B_11",n:"2° Básico",c:"OA_11",d:"Demostrar que comprende la multiplicación: usando representaciones concretas y pictóricas, expresando como adición de sumandos iguales, resolviendo problemas con tablas del 2, 5 y 10."},
+    {id:"M3_3B_8",n:"3° Básico",c:"OA_8",d:"Demostrar que comprenden las tablas de multiplicar hasta 10 de manera progresiva."},
+    {id:"M3_3B_9",n:"3° Básico",c:"OA_9",d:"Demostrar que comprenden la división en el contexto de las tablas de hasta 10 x 10."},
+    {id:"M3_4B_5",n:"4° Básico",c:"OA_5",d:"Demostrar que comprenden la multiplicación de números de tres dígitos por números de un dígito."},
+    {id:"M3_5B_3",n:"5° Básico",c:"OA_3",d:"Demostrar que comprenden la multiplicación de números naturales de dos dígitos por dos dígitos."},
+    {id:"M3_5B_4",n:"5° Básico",c:"OA_4",d:"Demostrar que comprenden la división con dividendos de tres dígitos y divisores de un dígito."},
+  ]},
+  {id:"M4",prog:"Prog. 4: Operaciones Combinadas",eje:"Números y Operaciones",oas:[
+    {id:"M4_3B_10",n:"3° Básico",c:"OA_10",d:"Resolver problemas rutinarios que incluyan dinero e involucren las cuatro operaciones (no combinadas)."},
+    {id:"M4_4B_7",n:"4° Básico",c:"OA_7",d:"Resolver problemas rutinarios y no rutinarios en contextos cotidianos que incluyan dinero."},
+    {id:"M4_5B_6",n:"5° Básico",c:"OA_6",d:"Resolver problemas rutinarios y no rutinarios que involucren las cuatro operaciones y combinaciones de ellas."},
+    {id:"M4_6B_2",n:"6° Básico",c:"OA_2",d:"Realizar cálculos que involucren las cuatro operaciones en el contexto de la resolución de problemas."},
+  ]},
+  {id:"M5",prog:"Prog. 5: Fracciones, Decimales y Porcentajes",eje:"Números y Operaciones",oas:[
+    {id:"M5_3B_11",n:"3° Básico",c:"OA_11",d:"Demostrar que comprenden las fracciones de uso común (1/4, 1/3, 1/2, 2/3, 3/4)."},
+    {id:"M5_4B_8",n:"4° Básico",c:"OA_8",d:"Demostrar que comprende las fracciones con denominadores 100, 12, 10, 8, 6, 5, 4, 3, 2."},
+    {id:"M5_4B_11",n:"4° Básico",c:"OA_11",d:"Describir y representar decimales (décimos y centésimos): representándolos, comparándolos y ordenándolos hasta la centésima."},
+    {id:"M5_5B_7",n:"5° Básico",c:"OA_7",d:"Demostrar que comprenden las fracciones propias: representándolas, creando grupos de fracciones equivalentes."},
+    {id:"M5_5B_12",n:"5° Básico",c:"OA_12",d:"Resolver adiciones y sustracciones de decimales, empleando el valor posicional hasta la centésima."},
+    {id:"M5_6B_4",n:"6° Básico",c:"OA_4",d:"Demostrar que comprenden el concepto de porcentaje de manera concreta, pictórica y simbólica."},
+  ]},
+  {id:"M6",prog:"Prog. 6: Geometría",eje:"Geometría",oas:[
+    {id:"M6_1B_14",n:"1° Básico",c:"OA_14",d:"Identificar en el entorno figuras 3D y figuras 2D y relacionarlas, usando material concreto."},
+    {id:"M6_2B_15",n:"2° Básico",c:"OA_15",d:"Describir, comparar y construir figuras 2D (triángulos, cuadrados, rectángulos y círculos) con material concreto."},
+    {id:"M6_3B_18",n:"3° Básico",c:"OA_18",d:"Demostrar que comprenden el concepto de ángulo: identificando ejemplos en el entorno, estimando la medida usando como referente ángulos de 45° y de 90°."},
+    {id:"M6_4B_16",n:"4° Básico",c:"OA_16",d:"Determinar las vistas de figuras 3D desde el frente, desde el lado y desde arriba."},
+    {id:"M6_4B_17",n:"4° Básico",c:"OA_17",d:"Demostrar que comprende una línea de simetría: identificando figuras simétricas 2D, dibujando líneas de simetría."},
+    {id:"M6_6B_14",n:"6° Básico",c:"OA_14",d:"Realizar teselados de figuras 2D, usando traslaciones, reflexiones y rotaciones."},
+  ]},
+  {id:"M7",prog:"Prog. 7: Medición",eje:"Medición",oas:[
+    {id:"M7_1B_18",n:"1° Básico",c:"OA_18",d:"Identificar y comparar la longitud de objetos, usando palabras como largo y corto."},
+    {id:"M7_2B_18",n:"2° Básico",c:"OA_18",d:"Leer horas y medias horas en relojes digitales en el contexto de la resolución de problemas."},
+    {id:"M7_2B_19",n:"2° Básico",c:"OA_19",d:"Determinar la longitud de objetos, usando medidas no estandarizadas y unidades estandarizadas (cm y m)."},
+    {id:"M7_3B_20",n:"3° Básico",c:"OA_20",d:"Leer y registrar el tiempo en horas, medias horas, cuartos de hora y minutos en relojes análogos y digitales."},
+    {id:"M7_3B_21",n:"3° Básico",c:"OA_21",d:"Demostrar que comprenden el perímetro de una figura regular e irregular."},
+    {id:"M7_3B_22",n:"3° Básico",c:"OA_22",d:"Demostrar que comprenden la medición del peso (g y kg): comparando, estimando, midiendo y registrando."},
+    {id:"M7_4B_23",n:"4° Básico",c:"OA_23",d:"Demostrar que comprenden el concepto de área de un rectángulo y de un cuadrado en unidades cuadradas (cm² y m²)."},
+    {id:"M7_5B_19",n:"5° Básico",c:"OA_19",d:"Medir longitudes con unidades estandarizadas (m, cm, mm) en el contexto de la resolución de problemas."},
+  ]},
+  {id:"M8",prog:"Prog. 8: Datos y Probabilidades",eje:"Datos y Probabilidades",oas:[
+    {id:"M8_1B_19",n:"1° Básico",c:"OA_19",d:"Recolectar y registrar datos para responder preguntas estadísticas sobre sí mismo y el entorno."},
+    {id:"M8_1B_20",n:"1° Básico",c:"OA_20",d:"Construir, leer e interpretar pictogramas."},
+    {id:"M8_3B_23",n:"3° Básico",c:"OA_23",d:"Realizar encuestas, clasificar y organizar los datos obtenidos en tablas y visualizarlos en gráficos de barra."},
+    {id:"M8_5B_23",n:"5° Básico",c:"OA_23",d:"Calcular el promedio de datos e interpretarlo en su contexto."},
+    {id:"M8_5B_24",n:"5° Básico",c:"OA_24",d:"Describir la posibilidad de ocurrencia de un evento: seguro - posible - poco posible - imposible."},
+    {id:"M8_6B_24",n:"6° Básico",c:"OA_24",d:"Leer e interpretar gráficos de barra doble y circulares y comunicar sus conclusiones."},
+  ]},
+  {id:"M9",prog:"Prog. 9: Patrones y Álgebra",eje:"Patrones y Álgebra",oas:[
+    {id:"M9_1B_11",n:"1° Básico",c:"OA_11",d:"Reconocer, describir, crear y continuar patrones repetitivos y patrones numéricos hasta el 20."},
+    {id:"M9_2B_12",n:"2° Básico",c:"OA_12",d:"Crear, representar y continuar una variedad de patrones numéricos y completar los elementos faltantes."},
+    {id:"M9_3B_13",n:"3° Básico",c:"OA_13",d:"Resolver ecuaciones de un paso, que involucren adiciones y sustracciones y un símbolo geométrico que represente un número desconocido."},
+    {id:"M9_4B_14",n:"4° Básico",c:"OA_14",d:"Resolver ecuaciones e inecuaciones de un paso que involucren adiciones y sustracciones."},
+    {id:"M9_5B_14",n:"5° Básico",c:"OA_14",d:"Descubrir alguna regla que explique una sucesión dada y que permita hacer predicciones."},
+    {id:"M9_6B_11",n:"6° Básico",c:"OA_11",d:"Resolver ecuaciones de primer grado con una incógnita, aplicando procedimientos formales de resolución."},
+  ]},
+];
+
+const HISTORIA=[
+  {id:"H1",prog:"Prog. 1: Convivencia y Participación",eje:"Formación Ciudadana",oas:[
+    {id:"H1_1B_13",n:"1° Básico",c:"OA_13",d:"Mostrar actitudes y realizar acciones concretas que reflejen el respeto al otro, la empatía y la responsabilidad en su entorno cercano (familia, escuela y comunidad)."},
+    {id:"H1_1B_14",n:"1° Básico",c:"OA_14",d:"Explicar y aplicar algunas normas para la buena convivencia y para la seguridad y el autocuidado en su familia, en la escuela y en la vía pública."},
+    {id:"H1_2B_12",n:"2° Básico",c:"OA_12",d:"Mostrar actitudes y realizar acciones concretas que reflejen respeto, responsabilidad, tolerancia y empatía en su entorno cercano."},
+    {id:"H1_2B_14",n:"2° Básico",c:"OA_14",d:"Conocer, proponer, aplicar y explicar la importancia de normas para cuidarse, cuidar a otros, organizar el ambiente y cuidar el patrimonio."},
+    {id:"H1_2B_16",n:"2° Básico",c:"OA_16",d:"Practicar y proponer acciones para cuidar y respetar los espacios públicos dentro y fuera de la escuela."},
+    {id:"H1_3B_12",n:"3° Básico",c:"OA_12",d:"Mostrar actitudes y realizar acciones concretas que reflejen valores y virtudes ciudadanas como tolerancia, empatía y respeto al otro."},
+    {id:"H1_3B_11",n:"3° Básico",c:"OA_11",d:"Asumir sus deberes y responsabilidades como estudiante y en situaciones de la vida cotidiana."},
+    {id:"H1_3B_16",n:"3° Básico",c:"OA_16",d:"Participar responsable y activamente en su hogar y en la escuela, cumpliendo compromisos y responsabilidades requeridas."},
+    {id:"H1_4B_14",n:"4° Básico",c:"OA_14",d:"Demostrar respeto por todas las personas a través de acciones en su vida diaria, sin discriminar por condiciones físicas, sociales, económicas, étnicas o culturales."},
+    {id:"H1_4B_15",n:"4° Básico",c:"OA_15",d:"Participar en su comunidad, tomando parte en elecciones para una directiva del curso, asignando roles y funciones a cada cargo."},
+    {id:"H1_5B_16",n:"5° Básico",c:"OA_16",d:"Demostrar actitudes cívicas: actuar con honestidad y responsabilidad, respetar a todas las personas, contribuir a la buena convivencia, cuidar y valorar el patrimonio y el medioambiente."},
+    {id:"H1_5B_17",n:"5° Básico",c:"OA_17",d:"Participar en su comunidad, tomando parte en elecciones para una directiva de curso, demostrando que entienden las responsabilidades del cargo."},
+    {id:"H1_6B_20",n:"6° Básico",c:"OA_20",d:"Demostrar actitudes cívicas: respetar a todas las personas, contribuir a la buena convivencia, actuar con honestidad y responsabilidad, cuidar y valorar el patrimonio y el medioambiente."},
+    {id:"H1_6B_22",n:"6° Básico",c:"OA_22",d:"Participar en su comunidad, tomando parte en elecciones para una directiva de curso, evaluando las propuestas realizadas por los diferentes aspirantes."},
+  ]},
+  {id:"H2",prog:"Prog. 2: Derechos, Instituciones y Organización Política",eje:"Formación Ciudadana",oas:[
+    {id:"H2_1B_15",n:"1° Básico",c:"OA_15",d:"Identificar la labor que cumplen, en beneficio de la comunidad, instituciones como la escuela, la municipalidad, el hospital o la posta, Carabineros de Chile."},
+    {id:"H2_1B_14",n:"1° Básico",c:"OA_14",d:"Reconocer que los niños y niñas tienen derechos que les permiten recibir un cuidado especial por parte de la sociedad."},
+    {id:"H2_2B_15",n:"2° Básico",c:"OA_15",d:"Identificar la labor que cumplen en beneficio de la comunidad los medios de transporte, de comunicación y el mercado, y algunas instituciones encargadas de proteger el patrimonio cultural y natural."},
+    {id:"H2_3B_15",n:"3° Básico",c:"OA_15",d:"Investigar y comunicar sobre algunas instituciones públicas y privadas (JUNAEB, SERNAC, universidades, Hogar de Cristo), identificando el servicio que prestan en la comunidad."},
+    {id:"H2_4B_11",n:"4° Básico",c:"OA_11",d:"Distinguir algunos actores de la organización política y democrática de Chile: presidente, ministros, senadores, diputados y alcaldes."},
+    {id:"H2_4B_12",n:"4° Básico",c:"OA_12",d:"Reconocer sus principales derechos en situaciones de la vida cotidiana (educación, alimentación, vivienda, recreo, servicios médicos, expresión y protección)."},
+    {id:"H2_4B_14",n:"4° Básico",c:"OA_14",d:"Reconocer que los derechos generan deberes y responsabilidades en las personas y en el Estado."},
+    {id:"H2_5B_11",n:"5° Básico",c:"OA_11 (4°B)",d:"Distinguir algunos actores de la organización política y democrática de Chile: presidente, ministros, senadores, diputados y alcaldes."},
+    {id:"H2_5B_13",n:"5° Básico",c:"OA_13",d:"Reconocer que todas las personas son sujetos de derecho, que deben ser respetados por los pares, la comunidad y el Estado."},
+    {id:"H2_6B_15",n:"6° Básico",c:"OA_15",d:"Explicar algunos elementos fundamentales de la organización democrática de Chile: división de poderes del Estado, representación mediante cargos de elección popular, importancia de la participación ciudadana."},
+    {id:"H2_6B_16",n:"6° Básico",c:"OA_16",d:"Reconocer que la Constitución Política de Chile establece la organización política del país y garantiza los derechos y las libertades de las personas."},
+    {id:"H2_6B_17",n:"6° Básico",c:"OA_17",d:"Reconocer que los derechos generan deberes y responsabilidades en las personas e instituciones, y lo importante que es cumplirlos para la convivencia social."},
+  ]},
+  {id:"H3",prog:"Prog. 3: Pensamiento Temporal",eje:"Historia",oas:[
+    {id:"H3_1B_a",n:"1° Básico",c:"OA_a",d:"Secuenciar cronológicamente eventos de su familia."},
+    {id:"H3_1B_b",n:"1° Básico",c:"OA_b",d:"Aplicar conceptos relacionados con el tiempo (días, semanas, meses, años, antes, después)."},
+    {id:"H3_2B_a",n:"2° Básico",c:"OA_a",d:"Secuenciar cronológicamente eventos significativos ocurridos en la escuela o la comunidad durante el año y leer líneas de tiempo simples."},
+    {id:"H3_2B_b",n:"2° Básico",c:"OA_b",d:"Aplicar conceptos relacionados con el tiempo (pasado, presente, futuro, días, semanas, meses, años, antiguamente, este año, el año pasado, el año próximo)."},
+    {id:"H3_2B_c",n:"2° Básico",c:"OA_c",d:"Identificar elementos de continuidad y cambio entre modos de vida del pasado y del presente."},
+    {id:"H3_3B_a",n:"3° Básico",c:"OA_a",d:"Leer y representar secuencias cronológicas y acontecimientos del pasado mediante líneas de tiempo."},
+    {id:"H3_3B_b",n:"3° Básico",c:"OA_b",d:"Aplicar conceptos relacionados con el tiempo (pasado, presente, futuro, años, siglos, antiguo, moderno, a.C., d.C.)."},
+    {id:"H3_3B_c",n:"3° Básico",c:"OA_c",d:"Comparar distintos aspectos entre sociedades del pasado y del presente para identificar continuidades y cambios."},
+    {id:"H3_4B_a",n:"4° Básico",c:"OA_a",d:"Leer y representar secuencias cronológicas y acontecimientos del pasado mediante líneas de tiempo."},
+    {id:"H3_4B_b",n:"4° Básico",c:"OA_b",d:"Aplicar conceptos relacionados con el tiempo (pasado, presente, futuro, décadas, antiguo, moderno, siglos, períodos, hitos)."},
+    {id:"H3_4B_c",n:"4° Básico",c:"OA_c",d:"Comparar aspectos sociales, económicos, culturales y políticos entre sociedades del pasado y del presente para identificar continuidades y cambios."},
+    {id:"H3_5B_a",n:"5° Básico",c:"OA_a",d:"Representar e interpretar secuencias cronológicas y acontecimientos del pasado mediante líneas de tiempo, distinguiendo períodos."},
+    {id:"H3_5B_b",n:"5° Básico",c:"OA_b",d:"Aplicar conceptos relacionados con el tiempo (años, décadas, siglos, períodos, hitos) en relación con la historia de Chile."},
+    {id:"H3_5B_c",n:"5° Básico",c:"OA_c",d:"Analizar elementos de continuidad y de cambio en procesos de la historia de Chile y entre un período histórico y otro."},
+    {id:"H3_6B_a",n:"6° Básico",c:"OA_a",d:"Representar e interpretar secuencias cronológicas mediante líneas de tiempo simples y paralelas, e identificar períodos y acontecimientos simultáneos."},
+    {id:"H3_6B_b",n:"6° Básico",c:"OA_b",d:"Aplicar conceptos relacionados con el tiempo y utilizarlos en relación con la historia de Chile."},
+    {id:"H3_6B_c",n:"6° Básico",c:"OA_c",d:"Analizar elementos de continuidad y de cambio en procesos, entre períodos históricos, y en relación con la actualidad."},
+  ]},
+  {id:"H4",prog:"Prog. 4: Habilidades de Análisis y Trabajo con Fuentes",eje:"Historia y Geografía",oas:[
+    {id:"H4_1B_e",n:"1° Básico",c:"OA_e",d:"Obtener información explícita sobre su entorno a partir de fuentes orales y gráficas dadas (narraciones, fotografías, medios audiovisuales), mediante preguntas dirigidas."},
+    {id:"H4_1B_12",n:"1° Básico",c:"OA_12",d:"Conocer cómo viven otros niños y niñas en diferentes partes del mundo por medio de imágenes y relatos, ubicando en un globo terráqueo o mapamundi los países donde habitan."},
+    {id:"H4_2B_f",n:"2° Básico",c:"OA_f",d:"Obtener información explícita sobre el pasado y el presente a partir de imágenes y de fuentes escritas y orales dadas, mediante preguntas dirigidas."},
+    {id:"H4_2B_d",n:"2° Básico",c:"OA_d",d:"Leer y comunicar información geográfica a través de distintas herramientas (planos, mapas, globos terráqueos y diagramas)."},
+    {id:"H4_3B_f",n:"3° Básico",c:"OA_f",d:"Obtener información sobre el pasado y el presente a partir de diversas fuentes (entrevistas, narraciones, medios audiovisuales, mapas, textos, imágenes, gráficos, tablas y pictogramas) mediante preguntas dirigidas."},
+    {id:"H4_4B_f",n:"4° Básico",c:"OA_f",d:"Obtener información sobre el pasado y el presente a partir de diversas fuentes, aplicando estrategias para registrar las ideas más relevantes."},
+    {id:"H4_4B_g",n:"4° Básico",c:"OA_g",d:"Investigar sobre temas del nivel y aplicar estrategias para registrar y organizar la información obtenida de una fuente (organizadores gráficos, tablas, lista de ideas principales, esquemas)."},
+    {id:"H4_5B_f",n:"5° Básico",c:"OA_f",d:"Obtener información sobre el pasado y el presente a partir de diversas fuentes primarias y secundarias."},
+    {id:"H4_6B_e",n:"6° Básico",c:"OA_e",d:"Obtener información sobre el pasado y el presente a partir de diversas fuentes primarias y secundarias, identificando el contexto histórico e infiriendo la intención o función original de estas fuentes."},
+    {id:"H4_6B_g",n:"6° Básico",c:"OA_g",d:"Contrastar información a partir de dos fuentes históricas y/o geográficas distintas, por medio de preguntas dirigidas, y extraer conclusiones."},
+  ]},
+  {id:"H5",prog:"Prog. 5: Pensamiento Espacial",eje:"Geografía",oas:[
+    {id:"H5_1B_d",n:"1° Básico",c:"OA_d",d:"Orientarse en el espacio, utilizando categorías de ubicación relativa (derecha, izquierda, lejos, cerca, delante, detrás, arriba, abajo, adentro, afuera)."},
+    {id:"H5_1B_8",n:"1° Básico",c:"OA_8",d:"Reconocer que los mapas y planos son formas de representar lugares."},
+    {id:"H5_2B_e",n:"2° Básico",c:"OA_e",d:"Orientarse en el espacio, utilizando categorías de ubicación relativa y asociando referentes locales (cordillera, cerro, mar) a los puntos cardinales."},
+    {id:"H5_2B_6",n:"2° Básico",c:"OA_6",d:"Leer y dibujar planos simples de su entorno, utilizando puntos de referencia, categorías de posición relativa y simbología pictórica."},
+    {id:"H5_3B_e",n:"3° Básico",c:"OA_e",d:"Orientarse en el espacio, utilizando referencias, categorías de ubicación relativa y puntos cardinales."},
+    {id:"H5_3B_c",n:"3° Básico",c:"OA_c",d:"Localizar a Chile en mapamundis o globos terráqueos y distinguir diferentes representaciones de la Tierra."},
+    {id:"H5_4B_e",n:"4° Básico",c:"OA_e",d:"Orientarse en el espacio, utilizando categorías de ubicación absoluta (coordenadas geográficas) y relativa."},
+    {id:"H5_4B_d",n:"4° Básico",c:"OA_d",d:"Usar herramientas geográficas para ubicar y caracterizar elementos del espacio geográfico, como paisajes, población y recursos naturales."},
+    {id:"H5_5B_e",n:"5° Básico",c:"OA_e",d:"Orientarse en el espacio, utilizando categorías de ubicación absoluta (coordenadas geográficas) y relativa."},
+    {id:"H5_5B_d",n:"5° Básico",c:"OA_d",d:"Usar herramientas geográficas para ubicar, caracterizar y relacionar elementos del espacio geográfico, como regiones, climas, paisajes, población, recursos y riesgos naturales."},
+    {id:"H5_6B_d",n:"6° Básico",c:"OA_d",d:"Usar herramientas geográficas para ubicar, caracterizar y relacionar elementos del espacio geográfico, como regiones, climas, paisajes, población, recursos y riesgos naturales."},
+  ]},
+];
+
+const CIENCIAS=[
+  {id:"C1",prog:"Prog. 1: Seres Vivos y Ecosistema",eje:"Ciencias de la Vida",oas:[
+    {id:"C1_1B_1",n:"1° Básico",c:"OA_1",d:"Reconocer y observar que los seres vivos crecen, responden a estímulos del medio, se reproducen y necesitan agua, alimento y aire para vivir, comparándolos con las cosas no vivas."},
+    {id:"C1_1B_2",n:"1° Básico",c:"OA_2",d:"Observar y comparar animales de acuerdo a características como tamaño, cubierta corporal, estructuras de desplazamiento y hábitat."},
+    {id:"C1_1B_3",n:"1° Básico",c:"OA_3",d:"Observar e identificar las estructuras principales de las plantas: hojas, flores, tallos y raíces."},
+    {id:"C1_1B_5",n:"1° Básico",c:"OA_5",d:"Reconocer y comparar diversas plantas y animales de nuestro país, proponiendo medidas para su cuidado."},
+    {id:"C1_2B_1",n:"2° Básico",c:"OA_1",d:"Observar, describir y clasificar los vertebrados en mamíferos, aves, reptiles, anfibios y peces, a partir de características como cubierta corporal y estructuras para la respiración."},
+    {id:"C1_2B_2",n:"2° Básico",c:"OA_2",d:"Observar, describir y clasificar las características de los animales sin columna vertebral (insectos, arácnidos, crustáceos) y compararlos con los vertebrados."},
+    {id:"C1_2B_3",n:"2° Básico",c:"OA_3",d:"Observar y comparar las características de las etapas del ciclo de vida de distintos animales (mamíferos, aves, insectos y anfibios), relacionándolas con su hábitat."},
+    {id:"C1_2B_6",n:"2° Básico",c:"OA_6",d:"Identificar y comunicar los efectos de la actividad humana sobre los animales y su hábitat."},
+    {id:"C1_3B_1",n:"3° Básico",c:"OA_1",d:"Observar y describir, por medio de la investigación experimental, las necesidades de las plantas y su relación con la raíz, el tallo y las hojas."},
+    {id:"C1_3B_3",n:"3° Básico",c:"OA_3",d:"Observar y describir algunos cambios de las plantas con flor durante su ciclo de vida (germinación, crecimiento, reproducción, formación de la flor y del fruto)."},
+    {id:"C1_3B_2",n:"3° Básico",c:"OA_2",d:"Observar, registrar e identificar variadas plantas de nuestro país, incluyendo vegetales autóctonos y cultivos principales."},
+    {id:"C1_3B_4",n:"3° Básico",c:"OA_4",d:"Describir la importancia de las plantas para los seres vivos, el ser humano y el medioambiente, proponiendo medidas de cuidado."},
+    {id:"C1_3B_5",n:"3° Básico",c:"OA_5",d:"Explicar la importancia de usar adecuadamente los recursos, proponiendo acciones para reutilizarlos, reducirlos y reciclarlos."},
+    {id:"C1_4B_1",n:"4° Básico",c:"OA_1",d:"Reconocer que un ecosistema está compuesto por elementos vivos (animales, plantas) y no vivos (piedras, agua, tierra) que interactúan entre sí."},
+    {id:"C1_4B_4",n:"4° Básico",c:"OA_4",d:"Analizar los efectos de la actividad humana en ecosistemas de Chile, proponiendo medidas para protegerlos (parques nacionales y vedas)."},
+    {id:"C1_4B_2",n:"4° Básico",c:"OA_2",d:"Observar y comparar adaptaciones de plantas y animales para sobrevivir en los ecosistemas en relación con su estructura y conducta."},
+    {id:"C1_4B_3",n:"4° Básico",c:"OA_3",d:"Dar ejemplos de cadenas alimentarias, identificando la función de los organismos productores, consumidores y descomponedores en diferentes ecosistemas de Chile."},
+    {id:"C1_5B_1",n:"5° Básico",c:"OA_1 (4°B)",d:"Reconocer que un ecosistema está compuesto por elementos vivos y no vivos que interactúan entre sí."},
+    {id:"C1_5B_4",n:"5° Básico",c:"OA_4 (4°B)",d:"Analizar los efectos de la actividad humana en ecosistemas de Chile, proponiendo medidas para protegerlos."},
+    {id:"C1_6B_2",n:"6° Básico",c:"OA_2",d:"Representar, por medio de modelos, la transferencia de energía y materia desde los organismos fotosintéticos a otros seres vivos por medio de cadenas y redes alimentarias."},
+    {id:"C1_6B_3",n:"6° Básico",c:"OA_3",d:"Analizar los efectos de la actividad humana sobre las redes alimentarias."},
+  ]},
+  {id:"C2",prog:"Prog. 2: Cuerpo Humano y Salud",eje:"Ciencias de la Vida",oas:[
+    {id:"C2_1B_6",n:"1° Básico",c:"OA_6",d:"Identificar y describir la ubicación y la función de los sentidos, proponiendo medidas para protegerlos y para prevenir situaciones de riesgo."},
+    {id:"C2_1B_7",n:"1° Básico",c:"OA_7",d:"Describir, dar ejemplos y practicar hábitos de vida saludable: actividad física, aseo del cuerpo, lavado de alimentos y alimentación saludable."},
+    {id:"C2_2B_7",n:"2° Básico",c:"OA_7",d:"Identificar la ubicación y explicar la función de algunas partes del cuerpo fundamentales para vivir: corazón, pulmones, estómago, esqueleto y músculos."},
+    {id:"C2_2B_8",n:"2° Básico",c:"OA_8",d:"Explicar la importancia de la actividad física para el desarrollo de los músculos y el fortalecimiento del corazón."},
+    {id:"C2_2B_72",n:"2° Básico",c:"OA_7 (higiene)",d:"Proponer, comunicar y ejercitar buenas prácticas de higiene en la manipulación de alimentos para prevenir enfermedades."},
+    {id:"C2_3B_7",n:"3° Básico",c:"OA_7 (2°B)",d:"Identificar la ubicación y explicar la función de algunas partes del cuerpo fundamentales para vivir: corazón, pulmones, estómago, esqueleto y músculos."},
+    {id:"C2_3B_6",n:"3° Básico",c:"OA_6",d:"Clasificar los alimentos, distinguiendo sus efectos sobre la salud, y proponer hábitos alimenticios saludables."},
+    {id:"C2_4B_5",n:"4° Básico",c:"OA_5",d:"Identificar y describir, usando modelos, estructuras del sistema esquelético y algunas de sus funciones (protección, soporte y movimiento)."},
+    {id:"C2_4B_6",n:"4° Básico",c:"OA_6",d:"Explicar, con apoyo de modelos, el movimiento del cuerpo, considerando la acción coordinada de músculos, huesos, tendones y articulación."},
+    {id:"C2_4B_7",n:"4° Básico",c:"OA_7",d:"Identificar estructuras del sistema nervioso y describir algunas de sus funciones (conducción de información, elaboración y control)."},
+    {id:"C2_4B_8",n:"4° Básico",c:"OA_8",d:"Investigar y comunicar los efectos que produce el consumo excesivo de alcohol en la salud humana."},
+    {id:"C2_5B_2",n:"5° Básico",c:"OA_2",d:"Identificar y describir, por medio de modelos, las estructuras básicas del sistema digestivo y sus funciones en la digestión y absorción de alimentos."},
+    {id:"C2_5B_3",n:"5° Básico",c:"OA_3",d:"Explicar, por medio de modelos, la respiración (inspiración-espiración, intercambio de oxígeno y dióxido de carbono), identificando las estructuras básicas del sistema respiratorio."},
+    {id:"C2_5B_4",n:"5° Básico",c:"OA_4",d:"Explicar la función de transporte del sistema circulatorio, identificando sus estructuras básicas (corazón, vasos sanguíneos y sangre)."},
+    {id:"C2_5B_5",n:"5° Básico",c:"OA_5",d:"Analizar el consumo de alimento diario, reconociendo los alimentos para el crecimiento, la reparación, el desarrollo y el movimiento del cuerpo."},
+    {id:"C2_5B_6",n:"5° Básico",c:"OA_6",d:"Investigar y comunicar los efectos nocivos que produce el cigarrillo en los sistemas respiratorio y circulatorio."},
+    {id:"C2_6B_5",n:"6° Básico",c:"OA_5",d:"Describir y comparar los cambios que se producen en la pubertad en mujeres y hombres, reconociéndola como una etapa del desarrollo humano."},
+    {id:"C2_6B_6",n:"6° Básico",c:"OA_6",d:"Reconocer los beneficios de realizar actividad física en forma regular y de cuidar la higiene corporal en el período de la pubertad."},
+    {id:"C2_6B_7",n:"6° Básico",c:"OA_7",d:"Investigar y comunicar los efectos nocivos de algunas drogas para la salud, proponiendo conductas de protección."},
+  ]},
+  {id:"C3",prog:"Prog. 3: Materia, Energía y sus Transformaciones",eje:"Ciencias Físicas y Químicas",oas:[
+    {id:"C3_1B_8",n:"1° Básico",c:"OA_8",d:"Explorar y describir los diferentes tipos de materiales en diversos objetos, clasificándolos según sus propiedades e identificando su uso en la vida cotidiana."},
+    {id:"C3_1B_9",n:"1° Básico",c:"OA_9",d:"Observar y describir los cambios que se producen en los materiales al aplicarles fuerza, luz, calor y agua."},
+    {id:"C3_1B_10",n:"1° Básico",c:"OA_10",d:"Diseñar instrumentos tecnológicos simples, considerando diversos materiales y sus propiedades para resolver problemas cotidianos."},
+    {id:"C3_2B_9",n:"2° Básico",c:"OA_9",d:"Observar y describir algunas características del agua (escurrir, adaptarse al recipiente, disolver sólidos, ser transparente, evaporarse y congelarse con cambios de temperatura)."},
+    {id:"C3_2B_10",n:"2° Básico",c:"OA_10",d:"Identificar y comparar, por medio de la exploración, los estados sólido, líquido y gaseoso del agua."},
+    {id:"C3_2B_11",n:"2° Básico",c:"OA_11",d:"Describir el ciclo del agua en la naturaleza, reconociendo que el agua es un recurso preciado y proponiendo acciones cotidianas para su cuidado."},
+    {id:"C3_3B_8",n:"3° Básico",c:"OA_8",d:"Distinguir fuentes naturales y artificiales de luz, como el Sol, las ampolletas y el fuego, entre otras."},
+    {id:"C3_3B_9",n:"3° Básico",c:"OA_9",d:"Investigar experimentalmente y explicar algunas características de la luz: viaja en línea recta, se refleja, puede ser separada en colores."},
+    {id:"C3_4B_9",n:"4° Básico",c:"OA_9",d:"Demostrar, por medio de la investigación experimental, que la materia tiene masa y ocupa espacio, usando materiales del entorno."},
+    {id:"C3_4B_10",n:"4° Básico",c:"OA_10",d:"Comparar los tres estados de la materia (sólido, líquido y gaseoso) en relación con criterios como la capacidad de fluir y cambiar de forma y volumen."},
+    {id:"C3_5B_8",n:"5° Básico",c:"OA_8",d:"Reconocer los cambios que experimenta la energía eléctrica al pasar de una forma a otra (eléctrica a calórica, sonora, lumínica)."},
+    {id:"C3_5B_9",n:"5° Básico",c:"OA_9",d:"Construir un circuito eléctrico simple (cable, ampolleta, interruptor y pila), usarlo para resolver problemas cotidianos y explicar su funcionamiento."},
+    {id:"C3_6B_8",n:"6° Básico",c:"OA_8",d:"Explicar que la energía es necesaria para que los objetos cambien y los seres vivos realicen sus procesos vitales, y que la mayoría de los recursos energéticos proviene del Sol."},
+    {id:"C3_6B_9",n:"6° Básico",c:"OA_9",d:"Investigar en forma experimental la transformación de la energía de una forma a otra, dando ejemplos y comunicando sus conclusiones."},
+  ]},
+  {id:"C4",prog:"Prog. 4: Tierra y Universo",eje:"Ciencias de la Tierra y el Universo",oas:[
+    {id:"C4_1B_11",n:"1° Básico",c:"OA_11",d:"Describir y registrar el ciclo diario y las diferencias entre el día y la noche, a partir de la observación del Sol, la Luna, las estrellas y la luminosidad del cielo, y sus efectos en los seres vivos."},
+    {id:"C4_1B_12",n:"1° Básico",c:"OA_12",d:"Describir y comunicar los cambios del ciclo de las estaciones y sus efectos en los seres vivos y el ambiente."},
+    {id:"C4_2B_12",n:"2° Básico",c:"OA_12",d:"Reconocer y describir algunas características del tiempo atmosférico (precipitaciones, viento y temperatura ambiente) y sus cambios a lo largo del año."},
+    {id:"C4_2B_13",n:"2° Básico",c:"OA_13",d:"Medir algunas características del tiempo atmosférico del entorno, usando y/o construyendo instrumentos tecnológicos de medición (termómetro, pluviómetro o veleta)."},
+    {id:"C4_2B_14",n:"2° Básico",c:"OA_14",d:"Describir la relación de los cambios del tiempo atmosférico con las estaciones del año y sus efectos sobre los seres vivos y el ambiente."},
+    {id:"C4_3B_11",n:"3° Básico",c:"OA_11",d:"Describir las características de algunos de los componentes del Sistema Solar (Sol, planetas, lunas, cometas y asteroides) en relación con su tamaño, localización y distancia relativa a la Tierra."},
+    {id:"C4_3B_12",n:"3° Básico",c:"OA_12",d:"Explicar, por medio de modelos, los movimientos de rotación y traslación, considerando sus efectos en la Tierra."},
+    {id:"C4_4B_15",n:"4° Básico",c:"OA_15",d:"Describir, por medio de modelos, que la Tierra tiene una estructura de capas (corteza, manto y núcleo) con características distintivas en cuanto a su composición, rigidez y temperatura."},
+    {id:"C4_4B_16",n:"4° Básico",c:"OA_16",d:"Explicar los cambios de la superficie de la Tierra a partir de la interacción de sus capas y los movimientos de las placas tectónicas (sismos, tsunamis y erupciones volcánicas)."},
+    {id:"C4_4B_17",n:"4° Básico",c:"OA_17",d:"Proponer medidas de prevención y seguridad ante sismos, erupciones volcánicas y tsunamis."},
+    {id:"C4_5B_13",n:"5° Básico",c:"OA_13",d:"Analizar y describir las características de los océanos y lagos: variación de temperatura, luminosidad y presión en relación a la profundidad, diversidad de flora y fauna, movimiento de las aguas."},
+    {id:"C4_5B_14",n:"5° Básico",c:"OA_14",d:"Investigar y explicar efectos positivos y negativos de la actividad humana en los océanos, lagos, ríos y glaciares, proponiendo acciones de protección de las reservas hídricas en Chile."},
+    {id:"C4_6B_17",n:"6° Básico",c:"OA_17",d:"Investigar experimentalmente la formación del suelo, sus propiedades (color, textura y capacidad de retención de agua) y la importancia de protegerlo de la contaminación."},
+    {id:"C4_6B_18",n:"6° Básico",c:"OA_18",d:"Explicar las consecuencias de la erosión sobre la superficie de la Tierra, identificando los agentes que la provocan: el viento, el agua y las actividades humanas."},
+  ]},
+];
+
+let estudianteId=null,estudianteV=0;
+const oaSel={len:new Set(),mat:new Set(),hg:new Set(),cn:new Set()};
+let oaNivFiltro={len:'Todos',mat:'Todos',hg:'Todos',cn:'Todos'};
+let oaAbiertos={};
+
+function mostrarFormNuevo(){
+  estudianteId=null;estudianteV=0;limpiarFormulario();
+  document.getElementById('formTitle').textContent='Nuevo PACI/PAI';
+  document.getElementById('pantallaSelector').style.display='none';
+  document.getElementById('pantallaForm').style.display='block';
+  rspAplicar(null);sV('familia_estrategias','');
+  renderOAPanel('len');renderOAPanel('mat');renderOAPanel('hg');renderOAPanel('cn');
+  mostrarTab(0,document.querySelector('.tab'));
+}
+function volver(){
+  document.getElementById('pantallaSelector').style.display='flex';
+  document.getElementById('pantallaForm').style.display='none';
+  cargarListado();
+}
+function mostrarTab(idx,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.seccion').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec'+idx).classList.add('active');
+}
+
+async function mostrarModal(){
+  const list=document.getElementById('modal-list');
+  list.innerHTML='<p style="font-size:12px;color:#555;"><span class="spinner"></span> Cargando desde Drive...</p>';
+  document.getElementById('modal').style.display='flex';
+  try{
+    const estudiantes=await serverCall('listarEstudiantes');
+    if(estudiantes.error){list.innerHTML='<p style="color:red;font-size:12px;">'+esc(String(estudiantes.error))+'</p>';return;}
+    if(!estudiantes.length){list.innerHTML='<p style="font-size:12px;color:#888;text-align:center;padding:16px;">No hay estudiantes guardados aún.</p>';return;}
+    list.innerHTML=estudiantes.map(e=>`
+      <div class="modal-item" onclick="cargarEstudiante('${esc(e.id)}')">
+        <div><div class="nombre">${esc(e.nombre)||'(Sin nombre)'}</div>
+        <div class="detalle">${esc(e.curso)} · ${esc(e.tipo_doc||'PACI')} · ${esc(String(e.anio||''))} · ${esc(String(e.fecha||''))}</div></div>
+        <button data-n="${esc(e.nombre)}" onclick="event.stopPropagation();eliminarEstudiante('${esc(e.id)}',this.dataset.n)" style="background:#e91e63;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px;">Eliminar</button>
+      </div>`).join('');
+  }catch(e){list.innerHTML='<p style="color:red;font-size:12px;">Error: '+e+'</p>';}
+}
+function cerrarModal(){document.getElementById('modal').style.display='none';}
+
+async function eliminarEstudiante(id,nombre){
+  if(!confirm('¿Eliminar a '+nombre+'?'))return;
+  const r=await serverCall('eliminarEstudiante',id);
+  if(r.ok)mostrarModal();
+  else toast('❌ Error: '+r.error);
+}
+
+async function cargarEstudiante(id){
+  cerrarModal();
+  toast('<span class="spinner"></span>Cargando...');
+  const r=await serverCall('cargarEstudiante',id);
+  if(r.error){toast('❌ Error: '+r.error);return;}
+  const datos=r.datos;
+  estudianteId=id;estudianteV=datos._v||0;
+  oaSel.len=new Set(datos._oa_len||[]);
+  oaSel.mat=new Set(datos._oa_mat||[]);
+  oaSel.hg=new Set(datos._oa_hg||[]);
+  oaSel.cn=new Set(datos._oa_cn||[]);
+  llenarFormulario(datos);
+  document.getElementById('formTitle').textContent='Editando: '+(datos.alu_nombre||'');
+  document.getElementById('pantallaSelector').style.display='none';
+  document.getElementById('pantallaForm').style.display='block';
+  let rspDatos=null;try{rspDatos=datos._resp_json?JSON.parse(datos._resp_json):null;}catch(e){}
+  rspAplicar(rspDatos);
+  sV('familia_estrategias',datos.familia_estrategias||'');
+  renderOAPanel('len');renderOAPanel('mat');renderOAPanel('hg');renderOAPanel('cn');
+  renderOASel('len');renderOASel('mat');renderOASel('hg');renderOASel('cn');
+  document.getElementById('eval-rows').innerHTML='';
+  (datos._evaluaciones||[]).forEach(ev=>agregarEval(ev));
+  mostrarTab(0,document.querySelector('.tab'));
+  toast('✅ Cargado correctamente');
+}
+
+async function guardarEstudiante(){
+  const datos=recopilarFormulario();
+  if(!datos.alu_nombre.trim()){toast('⚠️ Ingresa el nombre del estudiante');return;}
+  if(estudianteId)datos._id=estudianteId;
+  datos._v=estudianteV;
+  const btn=document.querySelector('.btn-save');
+  btn.innerHTML='<span class="spinner"></span>Guardando...';btn.disabled=true;
+  try{
+    let r=await serverCall('guardarEstudiante',JSON.stringify(datos));
+    if(r.conflicto){
+      if(confirm('Este estudiante fue modificado por otra persona ('+(r.fecha||'hace un momento')+') después de que usted lo abrió.\n\nAceptar: sobrescribir con SU versión (se perderán los cambios de la otra persona).\nCancelar: no guardar, recargar el registro desde el listado para ver los cambios.')){
+        datos._forzar=true;r=await serverCall('guardarEstudiante',JSON.stringify(datos));
+      }else{toast('⚠️ No se guardó. Vuelva a abrir el estudiante para ver la versión más reciente');btn.innerHTML='☁️ Guardar en Drive';btn.disabled=false;return;}
+    }
+    if(r.error){toast('❌ Error: '+r.error);}
+    else{estudianteId=r.id;estudianteV=r.v||estudianteV;document.getElementById('formTitle').textContent='Editando: '+datos.alu_nombre;toast('☁️ Guardado en Drive correctamente');}
+  }catch(e){toast('❌ Error: '+e);}
+  btn.innerHTML='☁️ Guardar en Drive';btn.disabled=false;
+}
+
+function gV(id){const e=document.getElementById(id);return e?e.value:'';}
+function sV(id,v){const e=document.getElementById(id);if(!e)return;v=v||'';
+  if(v&&e.tagName==='SELECT'&&![...e.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;e.appendChild(o);}
+  e.value=v;}
+function gC(id){const e=document.getElementById(id);return e?e.checked:false;}
+function sC(id,v){const e=document.getElementById(id);if(e)e.checked=!!v;}
+function gR(name){const e=document.querySelector('input[name="'+name+'"]:checked');return e?e.value:'';}
+function sR(name,v){const e=document.querySelector('input[name="'+name+'"][value="'+v+'"]');if(e)e.checked=true;}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+const TXT=['estab_nombre','estab_rbd','estab_comuna','estab_director','estab_pie','estab_utp','estab_profjefe',
+  'alu_nombre','alu_run','alu_fnac','alu_edad','alu_apoderado','alu_telefono','alu_curso','alu_anio',
+  'alu_diag','alu_diag2','sal_cual','repite_cual','ta_otro','obs_general',
+  'obs_len','obs_mat','obs_hg','obs_cn',
+  'ac_e_otro','ac_resp_otro','ac_tiempo_otro'];
+const CHK=['sal_diag','sal_nodiag','sal_med','sal_nomed','est_vis','est_aud','est_kin',
+  'ta_anual','ta_1sem','ta_2sem','ta_unidad','ta_trim','ta_mensual',
+  'as_len','as_mat','as_cn','as_hg','as_ing','as_av','as_ef','as_mus','as_rel','as_tall',
+  'rh_prof','rh_dif','rh_psico','rh_psicoped','rh_kine','rh_fono','rh_to','rh_at','rh_mon','rh_int','rh_comp',
+  'ac_aud','ac_vis','ac_corp','ac_e1','ac_e2','ac_e3','ac_e4','ac_e5','ac_e6',
+  'ac_pc','ac_esc','ac_ilu','ac_mus2','ac_tarea','ac_eval','ac_fuera',
+  'oa_obj','oa_peq','oa_amp','pri_oral','pri_gest','pri_auto','tmp_prol','en_pic','en_eco','eli_sev','eli_bas'];
+const RAD=['nee_tipo','pie','repite','ritmo','tipo_doc'];
+
+function recopilarFormulario(){
+  const d={};
+  TXT.forEach(id=>{d[id]=gV(id);});CHK.forEach(id=>{d[id]=gC(id);});RAD.forEach(n=>{d[n]=gR(n);});
+  d._oa_len=[...oaSel.len];d._oa_mat=[...oaSel.mat];
+  d._oa_hg=[...oaSel.hg];d._oa_cn=[...oaSel.cn];
+  d._resp_json=document.getElementById('resp_json')?.value||'';
+  d.familia_estrategias=gV('familia_estrategias');
+  d._evaluaciones=[];document.querySelectorAll('#eval-rows .eval-row').forEach(row=>{const i=row.querySelectorAll('input');d._evaluaciones.push({asig:i[0]?.value||'',fecha:i[1]?.value||'',cont:i[2]?.value||''});});
+  return d;
+}
+function llenarFormulario(datos){TXT.forEach(id=>sV(id,datos[id]));CHK.forEach(id=>sC(id,datos[id]));RAD.forEach(n=>{if(datos[n])sR(n,datos[n]);});}
+function limpiarFormulario(){
+  oaSel.len.clear();oaSel.mat.clear();oaSel.hg.clear();oaSel.cn.clear();
+  TXT.forEach(id=>sV(id,''));CHK.forEach(id=>sC(id,false));
+  sC('sal_nodiag',true);sC('sal_nomed',true);sR('repite','NO');sR('tipo_doc','PACI');
+  sV('estab_nombre','Corporación Educacional Colegio María Montessori Arica');
+  sV('estab_rbd','30005-5');sV('estab_comuna','Arica');
+  sV('estab_director','Fabiola Cádiz Moncada');
+  sV('estab_pie','Salomé Silva Infante');
+  sV('estab_utp','Eduardo Ossandón Llerena / Karina Núñez Naranjo');
+  sV('alu_anio','2026');document.getElementById('eval-rows').innerHTML='';
+}
+
+
+
+
+
+
+
+
+
+
+
+
+function agregarEval(vals){const c=document.getElementById('eval-rows');const d=document.createElement('div');d.className='eval-row';d.innerHTML=`<input placeholder="Asignatura" value="${esc(vals?.asig||'')}"><input type="date" value="${vals?.fecha||''}"><input placeholder="Contenidos clave" value="${esc(vals?.cont||'')}"><button class="btn-rm" onclick="this.parentElement.remove()">✕</button>`;c.appendChild(d);}
+
+const NMAP={'1° Básico':{cls:'n1c',bg:'n1bg'},'2° Básico':{cls:'n2c',bg:'n2bg'},'3° Básico':{cls:'n3c',bg:'n3bg'},'4° Básico':{cls:'n4c',bg:'n4bg'},'5° Básico':{cls:'n5c',bg:'n5bg'},'6° Básico':{cls:'n6c',bg:'n6bg'}};
+
+function getDataset(tipo){return tipo==='len'?LENGUAJE:tipo==='mat'?MATEMATICA:tipo==='hg'?HISTORIA:CIENCIAS;}
+
+function renderOAPanel(tipo){
+  const dataset=getDataset(tipo);const sel=oaSel[tipo];const filtro=oaNivFiltro[tipo];
+  const panel=document.getElementById('oa-panel-'+tipo);
+  const niveles=['Todos','1° Básico','2° Básico','3° Básico','4° Básico','5° Básico','6° Básico'];
+  let html=`<div class="nivel-filtros">`;
+  niveles.forEach(n=>{html+=`<button class="nf-btn${filtro===n?' active':''}" onclick="setOAFiltro('${tipo}','${n}')">${n}</button>`;});
+  html+=`</div>`;
+  dataset.forEach(prog=>{
+    const oas=filtro==='Todos'?prog.oas:prog.oas.filter(o=>o.n===filtro);if(!oas.length)return;
+    const ab=oaAbiertos['p_'+tipo+'_'+prog.id]!==false;const cnt=oas.filter(o=>sel.has(o.id)).length;
+    html+=`<div class="prog-blk"><div class="prog-hdr" onclick="toggleOAProg('${tipo}','${prog.id}')">
+      <div><div class="peje">${prog.eje.toUpperCase()}</div><div class="ptitle">${prog.prog}</div></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        ${cnt>0?`<span style="background:#c9a84c;color:#1a1a2e;border-radius:8px;padding:2px 7px;font-size:10px;font-weight:700;">${cnt}</span>`:''}
+        <button onclick="event.stopPropagation();toggleAllOA('${tipo}','${prog.id}')" style="background:rgba(201,168,76,.15);color:#c9a84c;border:1px solid #c9a84c;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:9px;font-weight:700;">${oas.every(o=>sel.has(o.id))?'Deselec.':'Selec. todos'}</button>
+        <span style="color:#c9a84c;">${ab?'▲':'▼'}</span>
+      </div></div>
+      <div class="prog-body" style="${ab?'':'display:none'}">`;
+    oas.forEach(oa=>{const isSel=sel.has(oa.id);const nc=NMAP[oa.n]||{cls:'n1c',bg:'n1bg'};
+      html+=`<div class="oa-chip ${isSel?nc.cls+' sel':''}" onclick="toggleOA('${tipo}','${oa.id}')">
+        <div class="oa-chk">${isSel?'✓':''}</div>
+        <div><div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;">
+          <span class="oa-ntag ${nc.bg}">${oa.n}</span><span class="oa-cod">${oa.c}</span>
+        </div><div class="oa-dsc">${oa.d}</div></div></div>`;
+    });
+    html+=`</div></div>`;
+  });
+  panel.innerHTML=html;
+}
+function toggleOA(tipo,id){const s=oaSel[tipo];if(s.has(id))s.delete(id);else s.add(id);renderOAPanel(tipo);renderOASel(tipo);}
+function toggleOAProg(tipo,progId){const k='p_'+tipo+'_'+progId;oaAbiertos[k]=oaAbiertos[k]===false;renderOAPanel(tipo);}
+function toggleAllOA(tipo,progId){const dataset=getDataset(tipo);const prog=dataset.find(p=>p.id===progId);const filtro=oaNivFiltro[tipo];const oas=filtro==='Todos'?prog.oas:prog.oas.filter(o=>o.n===filtro);const s=oaSel[tipo];const allSel=oas.every(o=>s.has(o.id));oas.forEach(o=>{if(allSel)s.delete(o.id);else s.add(o.id);});renderOAPanel(tipo);renderOASel(tipo);}
+function setOAFiltro(tipo,nivel){oaNivFiltro[tipo]=nivel;renderOAPanel(tipo);}
+function renderOASel(tipo){
+  const panel=document.getElementById('oa-sel-'+tipo);const dataset=getDataset(tipo);const ids=[...oaSel[tipo]];
+  if(!ids.length){panel.innerHTML='<p style="font-size:12px;color:#888;">Sin OA seleccionados aún.</p>';return;}
+  const byProg={};dataset.forEach(prog=>{prog.oas.forEach(oa=>{if(oaSel[tipo].has(oa.id)){if(!byProg[prog.prog])byProg[prog.prog]=[];byProg[prog.prog].push(oa);}});});
+  let html=`<p style="font-size:11px;color:#666;margin-bottom:6px;"><strong>${ids.length} OA seleccionados</strong></p>`;
+  Object.entries(byProg).forEach(([prog,oas])=>{html+=`<div style="font-size:10px;font-weight:700;color:#555;margin:6px 0 3px;">${prog}</div>`;oas.forEach(oa=>{const nc=NMAP[oa.n]||{cls:'n1c',bg:'n1bg'};html+=`<div class="oa-sel-item"><div><span class="oa-ntag ${nc.bg}" style="font-size:8px;padding:1px 5px;border-radius:5px;margin-right:5px;">${oa.n}</span><strong>${oa.c}</strong> – ${oa.d}</div><button class="oa-sel-rm" onclick="toggleOA('${tipo}','${oa.id}')">✕</button></div>`;});});
+  panel.innerHTML=html;
+}
+
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=msg;t.style.display='block';setTimeout(()=>{t.style.display='none';},2800);}
+
+async function cargarListado(){
+  const el=document.getElementById('info-guardados');el.textContent='Cargando...';
+  try{const lista=await serverCall('listarEstudiantes');
+    if(lista.error||!lista.length){el.textContent='Sin estudiantes guardados. Usa "Nuevo estudiante" para comenzar.';}
+    else{el.textContent=lista.length+' estudiante(s) guardado(s) en Google Drive';}
+  }catch(e){el.textContent='Conectado a Google Drive.';}
+}
+
+function generarPDF(){
+  const jsPDF=window.jspdf&&window.jspdf.jsPDF;if(!jsPDF){toast('⏳ Cargando generador de PDF, intente nuevamente en unos segundos');return;}
+  const datos=recopilarFormulario();
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:[210,330]});
+  const pW=doc.internal.pageSize.getWidth();const pH=doc.internal.pageSize.getHeight();const M=20;let y=M;
+  const tipo_doc=datos.tipo_doc||'PACI';
+
+  /* ── LOGO (base64 desde el topbar) ── */
+  const logoEl=document.querySelector('#topbar img');
+  const logoSrc=logoEl?logoEl.src:null;
+
+  /* ── HELPERS ── */
+  const chkY=(n)=>{if(y+n>pH-16){addFooter();doc.addPage();y=M;}};
+  /* Encabezado de sección: línea negra + texto negro, fondo gris muy claro */
+  const secHdr=(txt)=>{
+    chkY(12);
+    doc.setFillColor(240,240,240);
+    doc.rect(M,y,pW-M*2,7.5,'F');
+    doc.setDrawColor(0);doc.setLineWidth(0.3);
+    doc.rect(M,y,pW-M*2,7.5,'S');
+    doc.setTextColor(0,0,0);doc.setFontSize(8.5);doc.setFont('helvetica','bold');
+    doc.text(txt,M+3,y+5.3);
+    y+=10;doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);
+  };
+  const tbl=(rows,colS,head)=>{
+    doc.autoTable({
+      startY:y,margin:{left:M,right:M},theme:'grid',
+      head:head?[head]:undefined,
+      headStyles:{fillColor:[30,30,30],textColor:255,fontSize:8,fontStyle:'bold'},
+      body:rows,
+      bodyStyles:{fontSize:8,valign:'top',textColor:[20,20,20]},
+      columnStyles:colS||{0:{cellWidth:42,fontStyle:'bold',fillColor:[245,245,245]}}
+    });
+    y=doc.lastAutoTable.finalY+5;
+  };
+  /* Colores de nivel solo en chips de OA (columna Nivel) */
+  const NRgb={'1° Básico':[76,175,80],'2° Básico':[33,150,243],'3° Básico':[255,152,0],'4° Básico':[233,30,99],'5° Básico':[156,39,176],'6° Básico':[0,172,193]};
+  const oaTbl=(dataset,sel)=>dataset.flatMap(p=>p.oas.filter(o=>sel.has(o.id))).map(o=>[o.n,o.c,o.d]);
+  const renderOASection=(titulo,dataset,sel,obs)=>{
+    const arr=oaTbl(dataset,sel);if(!arr.length)return;
+    chkY(16);secHdr(titulo);
+    doc.autoTable({
+      startY:y,margin:{left:M,right:M},theme:'grid',
+      head:[['Nivel','Código','Objetivo de Aprendizaje']],
+      headStyles:{fillColor:[30,30,30],textColor:255,fontSize:8,fontStyle:'bold'},
+      body:arr,
+      bodyStyles:{fontSize:7.5,valign:'top',textColor:[20,20,20]},
+      columnStyles:{0:{cellWidth:24,halign:'center'},1:{cellWidth:20,halign:'center'}},
+      didParseCell(d){
+        if(d.section==='body'&&d.column.index===0){
+          d.cell.styles.fillColor=[245,245,245];
+          d.cell.styles.textColor=[20,20,20];
+          d.cell.styles.fontStyle='bold';
+        }
+      },
+    });
+    y=doc.lastAutoTable.finalY+4;
+    if(obs)tbl([['Observaciones',obs]]);
+  };
+
+  /* ── FUNCIÓN PIE DE PÁGINA ── */
+  const addFooter=()=>{
+    const pg=doc.internal.getCurrentPageInfo().pageNumber;
+    const total=doc.internal.getNumberOfPages();
+    doc.setDrawColor(0);doc.setLineWidth(0.3);
+    doc.line(M,pH-12,pW-M,pH-12);
+    doc.setFontSize(6.5);doc.setTextColor(120);
+    doc.setFont('helvetica','normal');
+    doc.text(`${tipo_doc}  |  ${datos.alu_nombre||'Estudiante'}  |  ${datos.alu_curso||''}  |  ${datos.alu_anio||''}`,M,pH-7);
+    doc.text(`Página ${pg} de ${total}`,pW-M,pH-7,{align:'right'});
+  };
+
+  /* ══════════════════════════════════════════
+     ENCABEZADO PÁGINA 1 — institucional B/N
+  ══════════════════════════════════════════ */
+  /* Línea superior negra */
+  doc.setFillColor(0,0,0);doc.rect(0,0,pW,1.5,'F');
+  /* Franja encabezado blanca con borde inferior */
+  const hdrH=36;
+  doc.setFillColor(255,255,255);doc.rect(0,1.5,pW,hdrH,'F');
+  /* Logo */
+  if(logoSrc){
+    try{doc.addImage(logoSrc,'PNG',M,3,18,18);}catch(e){}
+  }
+  /* Texto institucional */
+  const txtX=M+21;
+  doc.setTextColor(0);
+  doc.setFontSize(6.5);doc.setFont('helvetica','normal');
+  doc.text('CORPORACIÓN EDUCACIONAL COLEGIO MARÍA MONTESSORI  ·  ARICA  ·  RBD 30005-5',txtX,8);
+  doc.setFontSize(11);doc.setFont('helvetica','bold');
+  doc.text('Plan de Adecuación Curricular Individual',txtX,15);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text(tipo_doc+' – Educación Básica  |  Programa de Integración Escolar',txtX,21);
+  doc.setFontSize(7.5);doc.setTextColor(80);
+  doc.text('Unidad Técnico Pedagógica',txtX,26.5);
+  /* Fecha alineada derecha */
+  doc.setFontSize(7);doc.setTextColor(100);
+  doc.text('Generado: '+new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'}),pW-M,8,{align:'right'});
+  /* Línea divisoria inferior del header */
+  doc.setDrawColor(0);doc.setLineWidth(0.8);
+  doc.line(M,hdrH,pW-M,hdrH);
+  doc.setLineWidth(0.3);
+  doc.line(M,hdrH+1.5,pW-M,hdrH+1.5);
+  y=hdrH+7;
+
+  /* ── SECCIONES ── */
+  secHdr('I. IDENTIFICACIÓN DEL ESTABLECIMIENTO');
+  tbl([
+    ['Nombre',datos.estab_nombre||'Colegio María Montessori','RBD',datos.estab_rbd||'30005-5'],
+    ['Director(a)',datos.estab_director||'','UTP',datos.estab_utp||''],
+    ['Coordinación PIE',rspFirmaPIE()||datos.estab_pie||'','Profesor(a) Jefe',datos.estab_profjefe||'']
+  ],{0:{cellWidth:30,fontStyle:'bold',fillColor:[245,245,245]},1:{},2:{cellWidth:30,fontStyle:'bold',fillColor:[245,245,245]},3:{}});
+
+  secHdr('II. IDENTIFICACIÓN DEL ESTUDIANTE');
+  const estilo=[datos.est_vis?'Visual':'',datos.est_aud?'Auditivo':'',datos.est_kin?'Kinestésico':''].filter(Boolean).join(', ')||'—';
+  tbl([
+    ['Nombre completo',datos.alu_nombre||'','RUN',datos.alu_run||''],
+    ['Fecha de nacimiento',datos.alu_fnac||'','Edad al 1° de marzo',datos.alu_edad||''],
+    ['Nombre apoderado/a',datos.alu_apoderado||'','Teléfono',datos.alu_telefono||''],
+    ['Curso',datos.alu_curso||'','Año escolar',datos.alu_anio||''],
+    ['Tipo NEE',datos.nee_tipo||'','PIE',datos.pie||''],
+    ['Diagnóstico principal',datos.alu_diag||'—','Diagnóstico secundario',datos.alu_diag2||'—'],
+    ['Estilo de aprendizaje',estilo,'Ritmo de aprendizaje',datos.ritmo||'—']
+  ],{0:{cellWidth:36,fontStyle:'bold',fillColor:[245,245,245]},1:{},2:{cellWidth:36,fontStyle:'bold',fillColor:[245,245,245]},3:{}});
+
+  secHdr('III. DEFINICIÓN DEL PLAN');
+  const ta=[datos.ta_anual?'Anual':'',datos.ta_1sem?'1er Semestre':'',datos.ta_2sem?'2do Semestre':'',datos.ta_otro||''].filter(Boolean).join(', ')||'—';
+  const asig=[datos.as_len?'Lenguaje':'',datos.as_mat?'Matemática':'',datos.as_cn?'Ciencias Naturales':'',datos.as_hg?'Historia y Geografía':'',datos.as_ef?'Ed. Física':''].filter(Boolean).join(', ')||'—';
+  const rrhh=[datos.rh_prof?'Profesor(a) de aula':'',datos.rh_dif?'Profesor(a) diferencial':'',datos.rh_fono?'Fonoaudiólogo/a':'',datos.rh_to?'Terapeuta Ocupacional':''].filter(Boolean).join(', ')||'—';
+  tbl([['Tiempo de aplicación',ta],['Asignaturas con adecuación',asig],['Recursos humanos involucrados',rrhh]]);
+
+  const adecAcc=[datos.ac_e1?'• Ampliación de letra/imágenes':'',datos.ac_e2?'• Videos y animaciones':'',datos.ac_e4?'• Textos escritos':'',datos.ac_e5?'• Textos hablados':'',datos.ac_pc?'• PC/Tablet':'',datos.ac_eval?'• Tiempo extra en evaluación':''].filter(Boolean).join('\n')||'No especificadas';
+  const adecOA=[datos.oa_obj?'• Plantear objetivos alcanzables':'',datos.oa_peq?'• Metas pequeñas y graduadas':'',datos.pri_oral?'• Comunicación oral':'',datos.pri_auto?'• Autonomía e independencia':'',datos.tmp_prol?'• Prolongación de actividades':'',datos.en_pic?'• Uso de pictogramas':''].filter(Boolean).join('\n')||'No especificadas';
+  doc.autoTable({
+    startY:y,margin:{left:M,right:M},theme:'grid',
+    head:[['Tipo de adecuación','Estrategias aplicadas']],
+    headStyles:{fillColor:[30,30,30],textColor:255,fontSize:8,fontStyle:'bold'},
+    body:[['Adecuaciones de Acceso (Decreto N°83/2015)',adecAcc],['Adecuaciones en OA (Decreto N°83/2015)',adecOA]],
+    bodyStyles:{fontSize:7.5,valign:'top',textColor:[20,20,20]},
+    columnStyles:{0:{cellWidth:55,fontStyle:'bold',fillColor:[245,245,245]}}
+  });y=doc.lastAutoTable.finalY+5;
+  if(datos.obs_general){chkY(12);tbl([['Observaciones generales',datos.obs_general]]);}
+
+  renderOASection('IV. OA PLANIFICADOS – LENGUAJE Y COMUNICACIÓN',LENGUAJE,oaSel.len,datos.obs_len);
+  renderOASection('V. OA PLANIFICADOS – MATEMÁTICA',MATEMATICA,oaSel.mat,datos.obs_mat);
+  renderOASection('VI. OA PLANIFICADOS – HISTORIA, GEOGRAFÍA Y CIENCIAS SOCIALES',HISTORIA,oaSel.hg,datos.obs_hg);
+  renderOASection('VII. OA PLANIFICADOS – CIENCIAS NATURALES',CIENCIAS,oaSel.cn,datos.obs_cn);
+
+  /* ── RESPONSABLES ── */
+  const rspR=rspFilasResp();
+  if(rspR.length){
+    chkY(16);secHdr('VIII. RESPONSABLES');
+    doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',
+      head:[['Rol','Nombre','Responsabilidades']],
+      headStyles:{fillColor:[30,30,30],textColor:255,fontSize:8,fontStyle:'bold'},
+      body:rspR,bodyStyles:{fontSize:7.5,valign:'top'},
+      columnStyles:{0:{cellWidth:38,fontStyle:'bold',fillColor:[245,245,245]},1:{cellWidth:42}}});
+    y=doc.lastAutoTable.finalY+5;
+  }
+
+  /* ── PLANES DE INTERVENCIÓN ── */
+  const plnR=rspFilasPlanes();
+  if(plnR.length){
+    chkY(16);secHdr('IX. PLANES DE INTERVENCIÓN');
+    doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',
+      head:[['Especialista','Nombre','Plan de intervención']],
+      headStyles:{fillColor:[30,30,30],textColor:255,fontSize:8,fontStyle:'bold'},
+      body:plnR,bodyStyles:{fontSize:7.5,valign:'top'},
+      columnStyles:{0:{cellWidth:38,fontStyle:'bold',fillColor:[245,245,245]},1:{cellWidth:42}}});
+    y=doc.lastAutoTable.finalY+5;
+  }
+
+  if(datos.familia_estrategias){chkY(12);tbl([['Estrategias de la familia',datos.familia_estrategias]]);}
+
+  /* ── PRÓXIMAS EVALUACIONES ── */
+  const evalR=[];
+  document.querySelectorAll('#eval-rows .eval-row').forEach(row=>{
+    const i=row.querySelectorAll('input');
+    if(i[0]?.value)evalR.push([i[0]?.value,i[1]?.value||'',i[2]?.value||'']);
+  });
+  if(evalR.length){
+    chkY(16);secHdr('X. PRÓXIMAS EVALUACIONES');
+    doc.autoTable({startY:y,margin:{left:M,right:M},theme:'grid',
+      head:[['Asignatura','Fecha','Contenidos clave']],
+      headStyles:{fillColor:[30,30,30],textColor:255,fontSize:8,fontStyle:'bold'},
+      body:evalR,bodyStyles:{fontSize:8},
+      columnStyles:{0:{cellWidth:33},1:{cellWidth:24}}});
+    y=doc.lastAutoTable.finalY+5;
+  }
+
+  /* ══════════════════════════════════════════
+     PÁGINA DE FIRMAS
+  ══════════════════════════════════════════ */
+  doc.addPage();
+  /* Mismo encabezado institucional en página de firmas */
+  doc.setFillColor(0,0,0);doc.rect(0,0,pW,1.5,'F');
+  doc.setFillColor(255,255,255);doc.rect(0,1.5,pW,hdrH,'F');
+  if(logoSrc){try{doc.addImage(logoSrc,'PNG',M,3,18,18);}catch(e){}}
+  doc.setTextColor(0);
+  doc.setFontSize(6.5);doc.setFont('helvetica','normal');
+  doc.text('CORPORACIÓN EDUCACIONAL COLEGIO MARÍA MONTESSORI  ·  ARICA  ·  RBD 30005-5',txtX,8);
+  doc.setFontSize(11);doc.setFont('helvetica','bold');
+  doc.text('Plan de Adecuación Curricular Individual',txtX,15);
+  doc.setFontSize(9);doc.setFont('helvetica','normal');
+  doc.text(tipo_doc+' – Educación Básica  |  Programa de Integración Escolar',txtX,21);
+  doc.setFontSize(7.5);doc.setTextColor(80);
+  doc.text('Unidad Técnico Pedagógica',txtX,26.5);
+  doc.setFontSize(7);doc.setTextColor(100);
+  doc.text('Generado: '+new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'}),pW-M,8,{align:'right'});
+  doc.setDrawColor(0);doc.setLineWidth(0.8);doc.line(M,hdrH,pW-M,hdrH);
+  doc.setLineWidth(0.3);doc.line(M,hdrH+1.5,pW-M,hdrH+1.5);
+
+  let yF=hdrH+18;
+  doc.setFontSize(11);doc.setFont('helvetica','bold');doc.setTextColor(0);
+  doc.text('FIRMAS DE RESPONSABLES',pW/2,yF,{align:'center'});
+  yF+=6;
+  doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(60);
+  doc.text(`${tipo_doc}  ·  ${datos.alu_nombre||''}  ·  ${datos.alu_curso||''}  ·  Año ${datos.alu_anio||''}`,pW/2,yF,{align:'center'});
+  yF+=20;
+
+  const profJefe=gV('estab_profjefe')||'';
+  const coordPIE=rspFirmaPIE()||gV('estab_pie')||'_____________________________';
+  const jUTP=gV('estab_utp')||'Eduardo Ossandón Llerena';
+  const firmas=[
+    {cargo:'Profesor(a) Jefe',nombre:profJefe},
+    {cargo:'Coordinación PIE',nombre:coordPIE},
+    {cargo:'Jefe de UTP',nombre:jUTP}
+  ];
+  const colW=(pW-2*M)/3;
+  firmas.forEach((f,i)=>{
+    const x=M+i*colW+colW/2;
+    const lineY=yF+30;
+    doc.setDrawColor(0);doc.setLineWidth(0.5);
+    doc.line(x-colW/2+6,lineY,x+colW/2-6,lineY);
+    doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(0);
+    const nomL=doc.splitTextToSize(f.nombre,colW-8);
+    doc.text(nomL,x,lineY+5.5,{align:'center'});
+    doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(40);
+    doc.text(f.cargo,x,lineY+5.5+nomL.length*4.2+1.5,{align:'center'});
+    doc.setFontSize(7);doc.setTextColor(100);
+    doc.text('Firma y timbre',x,lineY-3,{align:'center'});
+  });
+  yF+=65;
+
+  /* Cuadro normativo */
+  doc.setFillColor(245,245,245);
+  doc.setDrawColor(0);doc.setLineWidth(0.3);
+  doc.rect(M,yF,pW-2*M,22,'FD');
+  doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(0);
+  doc.text('Marco normativo',M+4,yF+6);
+  doc.setFont('helvetica','normal');doc.setTextColor(50);
+  doc.text('• Decreto N°83/2015 — Diversificación de la Enseñanza y Adecuaciones Curriculares',M+4,yF+12);
+  doc.text('• Decreto N°170/2009 — Subvención Educación Especial / PIE',M+4,yF+17);
+
+  /* ── PIE DE PÁGINA EN TODAS LAS PÁGINAS ── */
+  const total=doc.internal.getNumberOfPages();
+  for(let pg=1;pg<=total;pg++){
+    doc.setPage(pg);
+    doc.setDrawColor(0);doc.setLineWidth(0.3);
+    doc.line(M,pH-12,pW-M,pH-12);
+    doc.setFontSize(6.5);doc.setTextColor(120);doc.setFont('helvetica','normal');
+    doc.text(`${tipo_doc}  |  ${datos.alu_nombre||'Estudiante'}  |  ${datos.alu_curso||''}  |  ${datos.alu_anio||''}`,M,pH-7);
+    doc.text(`Página ${pg} de ${total}`,pW-M,pH-7,{align:'right'});
+  }
+
+  doc.save('PACI_'+(datos.alu_nombre||'Estudiante').replace(/\s+/g,'_')+'_'+(datos.alu_anio||'2026')+'.pdf');
+  toast('✅ PDF generado correctamente');
+}
+/* ===== MÓDULO RESPONSABLES Y PLANES DE INTERVENCIÓN ===== */
+const RSP_ROLES=[
+ {id:'dir',rol:'Dirección',fijo:'Fabiola Cádiz Moncada',
+  t:'Validar y autorizar el PACI. Asegurar horas de colaboración y recursos para su implementación. Velar por el cumplimiento de los Decretos N°83/2015 y N°170/2009.'},
+ {id:'utp',rol:'Jefe de UTP',fijo:'Eduardo Ossandón Llerena',
+  t:'Supervisar técnicamente la elaboración e implementación del PACI. Coordinar con los docentes y especialistas las adecuaciones curriculares. Velar por la coherencia entre el PACI y la planificación de aula conforme al Decreto N°83/2015.'},
+ {id:'cped',rol:'Coordinadora Pedagógica',
+  op:['Karina Núñez Naranjo'],
+  t:'Verificar la incorporación de las adecuaciones en la planificación de aula. Revisar los instrumentos de evaluación diferenciada (Decreto N°67/2018). Realizar acompañamiento al aula.'},
+ {id:'pie',rol:'Coordinadora de Integración',desde:'estab_pie',
+  op:['Salomé Silva Infante','Fabiola Tapia'],
+  t:'Coordinar al equipo de aula y a los especialistas. Resguardar la documentación PIE. Calendarizar el seguimiento y los informes de avance a la familia.'},
+ {id:'lid',rol:'Profesor(a) Líder o Educadora',desde:'estab_profjefe',
+  op:['Alejandra Contreras','Allyson Castillo','Andrés Cortés','Carla Flores','Cecilia Hazaldine','Claudia Paredes','Cristian Miranda','Daniela Córdova','David Córdova','Gissel Castro','Ingrid Parejas','Jeferson Morales','Jorge Flores','Juan Antonio Vergara','Karla Villalobos Castro','Katherine Gómez','Laura Concha','Leslie Vildoso','Marcela Santos Codoceo','María Elisa Roco','María José Caucot Medina','Melissa Briones','Patricia Álvarez','Paulina Ortiz','Sofía Sepúlveda','Valery Vildoso','Vicky Manrríquez'],
+  t:'Implementar las adecuaciones en el aula común. Planificar en co-enseñanza con el profesor diferencial. Aplicar la evaluación diferenciada y registrar los avances por OA.'},
+ {id:'dif',rol:'Profesor(a) Diferencial',
+  op:['Navia Montecinos Zavala','Karla Galleguillos Díaz','Lorena Carvajal Núñez','Romina Requena Norambuena','Alejandra Gutiérrez Pincheira','Daniela Maureria Alvarado','Felipe Arzola Llangato','Angélica López Sepúlveda','Adriana San Francisco Díaz','Marcela Esquivel Oliva','Sandra Hidalgo Muñoz','Karen Díaz Durán'],
+  t:'Elaborar el PACI junto al docente. Entregar apoyos especializados en el aula común y en el aula de recursos. Evaluar el progreso de los OA adecuados e informar a la familia.'},
+ {id:'psi',rol:'Psicólogo(a)',
+  op:['Constanza Roa Gutiérrez','Laura Espinoza Flores','Lorena Santana Chandía'],
+  t:'Evaluar e intervenir en el ámbito socioemocional y conductual. Orientar a la familia y a los docentes.',
+  ph:'Objetivo socioemocional/conductual, frecuencia (sesiones por semana) y modalidad (individual, grupal o en aula).'},
+ {id:'fon',rol:'Fonoaudiólogo(a)',
+  op:['Fabiola Tapia','Francisca Garcés'],
+  t:'Evaluar e intervenir en lenguaje y comunicación. Entregar orientaciones de apoyo al docente.',
+  ph:'Objetivo en lenguaje y comunicación, frecuencia y modalidad.'},
+ {id:'to',rol:'Terapeuta Ocupacional',
+  op:['Diego Iriarte Silva'],
+  t:'Intervenir en las áreas motora, sensorial y de autonomía. Proponer adecuaciones de acceso (materiales, mobiliario, tiempos).',
+  ph:'Objetivo motor, sensorial o de autonomía, frecuencia y modalidad.'}
+];
+const RSP_ESP=['psi','fon','to'];
+const rq=s=>document.querySelector(s);
+function rspEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function rspConstruir(){
+  RSP_ROLES.filter(r=>r.desde).forEach(r=>{const s=document.getElementById(r.desde);if(s)s.innerHTML='<option value="">— Seleccione —</option>'+r.op.map(o=>`<option>${rspEsc(o)}</option>`).join('');});
+  const R=document.getElementById('rsp_roles'),P=document.getElementById('rsp_planes');
+  if(!R||!P)return;
+  R.innerHTML=RSP_ROLES.map(r=>`<div class="rsp-item">
+    <label class="rsp-h"><input type="checkbox" data-rsp-c="${r.id}"> ${r.rol}</label>
+    <div class="rsp-det" data-rsp-d="${r.id}">
+      ${r.fijo?`<div class="rsp-fijo">Nombre: <b>${rspEsc(r.fijo)}</b></div>`
+        :r.desde?`<div class="rsp-fijo">Nombre: <b data-rsp-ds="${r.id}"></b> <span class="rsp-nm">(se define en I. Identificación → ${r.desde==='estab_pie'?'Coordinadora PIE':'Profesor(a) Jefe'})</span></div>`
+        :`<select data-rsp-n="${r.id}"><option value="">— Seleccione —</option>${r.op.map(o=>`<option>${rspEsc(o)}</option>`).join('')}</select>`}
+      <textarea data-rsp-t="${r.id}">${rspEsc(r.t)}</textarea>
+    </div></div>`).join('');
+  P.innerHTML=RSP_ROLES.filter(r=>RSP_ESP.includes(r.id)).map(r=>`<div class="rsp-item">
+    <label class="rsp-h"><input type="checkbox" data-rsp-p="${r.id}"> ${r.rol} — <span class="rsp-nm" data-rsp-pn="${r.id}"></span></label>
+    <div class="rsp-det" data-rsp-pd="${r.id}">
+      <textarea data-rsp-pt="${r.id}" placeholder="${rspEsc(r.ph)}"></textarea>
+    </div></div>`).join('');
+  R.addEventListener('change',e=>{const k=e.target.dataset.rspC;if(k){const p=P.querySelector(`[data-rsp-p="${k}"]`);if(p)p.checked=e.target.checked;}rspActualizar();});
+  P.addEventListener('change',e=>{const k=e.target.dataset.rspP;if(k&&e.target.checked){R.querySelector(`[data-rsp-c="${k}"]`).checked=true;}rspActualizar();});
+  R.addEventListener('input',rspActualizar);
+  P.addEventListener('input',rspActualizar);
+  rspActualizar();
+}
+function rspNombre(id){const r=RSP_ROLES.find(x=>x.id===id);if(!r)return '';if(r.fijo)return r.fijo;if(r.desde)return gV(r.desde);const s=rq(`[data-rsp-n="${id}"]`);return s?s.value:'';}
+function rspDesde(){RSP_ROLES.filter(r=>r.desde&&gV(r.desde)).forEach(r=>{rq(`[data-rsp-c="${r.id}"]`).checked=true;});rspActualizar();}
+function rspMarcado(id){const c=rq(`[data-rsp-c="${id}"]`);return !!(c&&c.checked);}
+function rspObtener(){
+  const o={roles:{},planes:{}};
+  RSP_ROLES.forEach(r=>{o.roles[r.id]={on:rspMarcado(r.id),nombre:rspNombre(r.id),tareas:rq(`[data-rsp-t="${r.id}"]`).value};});
+  RSP_ESP.forEach(id=>{o.planes[id]={on:rq(`[data-rsp-p="${id}"]`).checked,plan:rq(`[data-rsp-pt="${id}"]`).value};});
+  return o;
+}
+function rspActualizar(){
+  RSP_ROLES.forEach(r=>{rq(`[data-rsp-d="${r.id}"]`).classList.toggle('on',rspMarcado(r.id));if(r.desde){const b=rq(`[data-rsp-ds="${r.id}"]`);if(b)b.textContent=gV(r.desde)||'sin definir';}});
+  RSP_ESP.forEach(id=>{
+    rq(`[data-rsp-pd="${id}"]`).classList.toggle('on',rq(`[data-rsp-p="${id}"]`).checked);
+    rq(`[data-rsp-pn="${id}"]`).textContent=(rspMarcado(id)&&rspNombre(id))||'sin asignar en Responsables';
+  });
+  const h=document.getElementById('resp_json');
+  if(h)h.value=JSON.stringify(rspObtener());
+}
+function rspAplicar(o){
+  RSP_ROLES.forEach(r=>{
+    const d=(o&&o.roles&&o.roles[r.id])||null;
+    if(r.desde&&d&&d.nombre)sV(r.desde,d.nombre);
+    rq(`[data-rsp-c="${r.id}"]`).checked=d?!!d.on:!!(r.desde&&gV(r.desde));
+    rq(`[data-rsp-t="${r.id}"]`).value=(d&&d.tareas)||r.t;
+    const s=rq(`[data-rsp-n="${r.id}"]`);
+    if(s){const v=(d&&d.nombre)||'';
+      if(v&&![...s.options].some(op=>op.value===v)){const n=document.createElement('option');n.textContent=v;s.appendChild(n);}
+      s.value=v;}
+  });
+  RSP_ESP.forEach(id=>{
+    const d=(o&&o.planes&&o.planes[id])||null;
+    rq(`[data-rsp-p="${id}"]`).checked=!!(d&&d.on);
+    rq(`[data-rsp-pt="${id}"]`).value=(d&&d.plan)||'';
+  });
+  rspActualizar();
+}
+
+
+function rspFilasResp(){const o=rspObtener();return RSP_ROLES.filter(r=>o.roles[r.id].on).map(r=>[r.rol,o.roles[r.id].nombre||'—',o.roles[r.id].tareas||'—']);}
+function rspFilasPlanes(){const o=rspObtener();return RSP_ROLES.filter(r=>RSP_ESP.includes(r.id)&&o.planes[r.id].on).map(r=>[r.rol,(o.roles[r.id].on&&o.roles[r.id].nombre)||'Sin asignar',o.planes[r.id].plan||'—']);}
+function rspFirmaPIE(){const o=rspObtener();return (o.roles.pie.on&&o.roles.pie.nombre)||'';}
+
+rspConstruir();
+/* ===== FIN MÓDULO ===== */
+cargarListado();
+</script>
+</body>
+</html>
