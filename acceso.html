@@ -430,7 +430,19 @@
   // Llama al Apps Script vía JSONP (una etiqueta <script>), no vía fetch().
   // Esto evita los bloqueos de tipo CORS que algunos navegadores aplican
   // a las peticiones fetch hechas hacia script.google.com desde otro dominio.
+  // fetch SIN cookies primero (evita fallas cuando el navegador tiene abierta una cuenta
+  // de Google institucional); si falla, se intenta por JSONP como antes.
   function llamarAppsScript(codigo, extra){
+    const qs = new URLSearchParams(Object.assign({ codigo: codigo }, extra || {}));
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 12000);
+    return fetch(APPS_SCRIPT_URL + '?' + qs.toString(), { credentials: 'omit', signal: ctrl.signal })
+      .then(r => { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .finally(() => clearTimeout(t))
+      .catch(() => llamarPorJsonp(codigo, extra));
+  }
+
+  function llamarPorJsonp(codigo, extra){
     return new Promise((resolve, reject) => {
       const callbackName = 'utp360cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
       const script = document.createElement('script');
