@@ -531,7 +531,7 @@ let JORNADA_OVERRIDE = {}; // {docenteId: jornada elegida cuando hay empate}
 let DETALLE60 = {};        // {docenteId: {consejo, reunionApoderados, atAlumnos, atApoderados, trabajoDeptos, desarrolloProfesional}}
 let OBSERVACIONES = {};    // {docenteId: "texto libre"}
 let MOTIVOS_VAR = {};      // {docenteId: "motivo declarado de la variación 2027 vs 2026"}
-let EQUIPOS = {};          // {curso: {diferencial,asistentes,psicologa,fonoaudiologa,to,inspector: "Nombre; Nombre"}}
+let EQUIPOS = {};          // {curso: {diferencial,asistentes,asistente2,psicologa,fonoaudiologa,to,inspector: "Nombre; Nombre"}}
 let ENCARGADOS_PLAN = {};  // {nivel("1".."8"): {Lenguaje|Matemática|Ciencias|Historia: docenteId}}
 let UNLOCKED = false;
 
@@ -681,6 +681,7 @@ function cargarEstadoDesdeDocumento(){
   OBSERVACIONES = (seed && seed.observaciones) || {};
   MOTIVOS_VAR = (seed && seed.motivosVar) || {};
   EQUIPOS = (seed && seed.equipos) || {};
+  Object.keys(EQUIPOS).forEach(c=>{ const e=EQUIPOS[c]; if(e && e.asistentes && !e.asistente2 && e.asistentes.indexOf(';')>=0){ const n=e.asistentes.split(';').map(x=>x.trim()).filter(Boolean); e.asistentes=n[0]; if(n.length>1) e.asistente2=n.slice(1).join('; '); } });
   ENCARGADOS_PLAN = (seed && seed.encargadosPlan) || {};
   HORARIOS = (seed && seed.horarios) || {};
   HORARIOS.comunes = HORARIOS.comunes || JSON.parse(JSON.stringify(COMUNES_SEED));
@@ -2443,7 +2444,8 @@ function csvJefaturas(){
 const ROLES_EQUIPO = [
   {k:'diferencial',   t:'Profesor(a) diferencial'},
   {k:'diferencial2',  t:'Profesor diferencial N°2 permanentes'},
-  {k:'asistentes',    t:'Asistentes de aula'},
+  {k:'asistentes',    t:'Asistente de aula N°1'},
+  {k:'asistente2',    t:'Asistente de aula N°2', opcional:true},  // solo algunos cursos tienen dos
   {k:'psicologa',     t:'Psicólogo(a)'},
   {k:'fonoaudiologa', t:'Fonoaudiólogo(a)'},
   {k:'to',            t:'Terapeuta ocupacional'},
@@ -2462,17 +2464,19 @@ function eqSet(c,k,v){
   if(limpio) EQUIPOS[c][k] = limpio; else delete EQUIPOS[c][k];
   if(!Object.keys(EQUIPOS[c]).length) delete EQUIPOS[c];
 }
-function eqLlenos(c){ return ROLES_EQUIPO.filter(r=>eqGet(c,r.k)).length; }
+// Cargos que cuentan para "equipo completo" (el 2.° asistente es opcional).
+const ROLES_EQUIPO_OBLIG = ROLES_EQUIPO.filter(r=>!r.opcional);
+function eqLlenos(c){ return ROLES_EQUIPO_OBLIG.filter(r=>eqGet(c,r.k)).length; }
 function eqEstadoHtml(c){
-  const n=eqLlenos(c), T=ROLES_EQUIPO.length;
+  const n=eqLlenos(c), T=ROLES_EQUIPO_OBLIG.length;
   const cls = n===T ? 'cell-ok' : (n===0 ? 'cell-gap' : 'cell-warn');
   return '<span class="'+cls+'">'+n+' de '+T+' cargos</span>';
 }
 function renderEquiposResumen(){
   const T=CURSOS.length;
-  const comp=CURSOS.filter(c=>eqLlenos(c)===ROLES_EQUIPO.length).length;
+  const comp=CURSOS.filter(c=>eqLlenos(c)===ROLES_EQUIPO_OBLIG.length).length;
   const sinJefe=CURSOS.filter(c=>!jefeDe(c)).length;
-  let h='<div class="kpi"><b>'+comp+' de '+T+'</b><span>Cursos con los '+ROLES_EQUIPO.length+' cargos asignados</span></div>';
+  let h='<div class="kpi"><b>'+comp+' de '+T+'</b><span>Cursos con los '+ROLES_EQUIPO_OBLIG.length+' cargos asignados</span></div>';
   ROLES_EQUIPO.forEach(r=>{ const n=CURSOS.filter(c=>eqGet(c,r.k)).length; h+='<div class="kpi"><b>'+n+' de '+T+'</b><span>Cursos con '+r.t+'</span></div>'; });
   if(sinJefe) h+='<div class="kpi alert"><b>'+sinJefe+'</b><span>Cursos sin profesor(a) jefe</span></div>';
   document.getElementById('eqKpis').innerHTML=h;
