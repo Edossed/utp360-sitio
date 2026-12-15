@@ -51,7 +51,25 @@
     return t;
   }
 
+  // Se consulta con fetch SIN cookies: si el navegador tiene abierta una cuenta de Google
+  // institucional, la etiqueta <script> (JSONP) envía esas cookies y Google puede responder
+  // con una página de inicio de sesión en vez de los datos ("problema de conexión").
+  // Si fetch falla, se intenta una vez por JSONP como antes.
   function llamarAppsScript(params) {
+    return llamarPorFetch(params).catch(function () { return llamarPorJsonp(params); });
+  }
+
+  function llamarPorFetch(params) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    var qs = new URLSearchParams(params);
+    return fetch(APPS_SCRIPT_URL + '?' + qs.toString(), { credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .then(function (d) { clearTimeout(timer); return d; },
+            function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function llamarPorJsonp(params) {
     return new Promise(function (resolve, reject) {
       var callbackName = 'utp360cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
       var script = document.createElement('script');
