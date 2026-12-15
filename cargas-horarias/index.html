@@ -4036,7 +4036,7 @@ document.addEventListener('click',async (e)=>{
 // Los datos NO viajan en esta página: se piden al servidor (Apps Script)
 // después de validar el acceso con guardia.js. Solo los roles editores guardan.
 // ============================================================
-const CH_API_URL = 'PENDIENTE_URL_APPS_SCRIPT';
+const CH_API_URL = 'https://script.google.com/macros/s/AKfycbyqF5S1Ckg5qQuUGSi-qFD74GG6CgRxl98iKyzynItmVkMgVd6HVh0c06xRqjkCpVhxxg/exec';
 const CH_WEB = { editor:false, version:0, nombre:'' };
 function chPost(cuerpo){
   cuerpo.codigo = (window.UTP360 && window.UTP360.codigo) || '';
