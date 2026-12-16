@@ -285,6 +285,7 @@
     <div class="card">
       <h2>Encargados de planificación por nivel</h2>
       <p class="sub">Docente responsable de coordinar la planificación de cada asignatura en cada nivel (Lenguaje, Matemática, Ciencias e Historia). En cada lista aparecen primero los docentes que dictan esa asignatura en ese nivel según la Planilla; también puedes elegir a otro docente. Es informativo: no modifica horas ni contratos.</p>
+      <div class="row" style="margin-bottom:10px;"><button class="btn primary" id="btnEpPdf">📄 Descargar PDF de encargados por nivel</button></div>
       <div class="kpi-row" id="epKpis"></div>
       <div style="overflow-x:auto;">
         <table style="min-width:980px;">
@@ -2613,7 +2614,7 @@ function renderEncargadosPlan(){
   p.addEventListener('click', (e)=>{
     const id=e.target && e.target.id;
     if(id==='btnEpPdf') pdfEncargadosPlan();
-    if(id==='btnEpCsv') guardarArchivo('Encargados_de_planificacion_2027.csv', csvEncargados());
+    
   });
 })();
 
@@ -3999,7 +4000,6 @@ const DESCARGAS = [
   {k:'csvdocentes', grupo:'Excel (CSV)', ico:'📊', t:'Resumen por docente', d:'Jefatura, cursos, horas, jornada, adicionales y contratos 2027 y 2026.', f:()=>guardarArchivo('Resumen_por_docente_2027.csv', csvDocentes())},
   {k:'csvjefaturas', grupo:'Excel (CSV)', ico:'📊', t:'Jefaturas y Orientación por curso', d:'Lista de 23 cursos con profesor jefe y docente de Orientación.', f:()=>guardarArchivo('Jefaturas_2027.csv', csvJefaturas())},
   {k:'csvequipos', grupo:'Excel (CSV)', ico:'📊', t:'Equipos de aula por curso', d:'Un curso por fila con todos los cargos del equipo de aula.', f:()=>guardarArchivo('Equipos_de_aula_2027.csv', csvEquipos())},
-  {k:'csvencargados', grupo:'Excel (CSV)', ico:'📊', t:'Encargados de planificación por nivel', d:'Un nivel por fila con el encargado de cada asignatura.', f:()=>guardarArchivo('Encargados_de_planificacion_2027.csv', csvEncargados())},
   {k:'respaldo', grupo:'Respaldo', ico:'💾', t:'Respaldo completo de los datos (JSON)', d:'Copia de todos los docentes, asignaciones, jefaturas y categorías, para guardar o restaurar.', f:()=>guardarArchivo('Respaldo_Cargas_Horarias_2027_'+hoyISO()+'.json', new Blob([JSON.stringify(construirEstadoActual(),null,1)],{type:'application/json'}))},
 ];
 function renderDescargables(){
