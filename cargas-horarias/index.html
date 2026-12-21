@@ -285,7 +285,7 @@
     <div class="card">
       <h2>Encargados de planificación por nivel</h2>
       <p class="sub">Docente responsable de coordinar la planificación de cada asignatura en cada nivel (Lenguaje, Matemática, Ciencias e Historia). En cada lista aparecen primero los docentes que dictan esa asignatura en ese nivel según la Planilla; también puedes elegir a otro docente. Es informativo: no modifica horas ni contratos.</p>
-      <div class="row" style="margin-bottom:10px;"><button class="btn primary" id="btnEpPdf">📄 Descargar PDF de encargados por nivel</button></div>
+      <div class="row" style="margin-bottom:10px;"><button class="btn primary" id="btnEpPdf">📄 Descargar PDF de encargados por nivel</button><button class="btn" id="btnEpFirmas">✍️ PDF con firmas de los encargados</button></div>
       <div class="kpi-row" id="epKpis"></div>
       <div style="overflow-x:auto;">
         <table style="min-width:980px;">
@@ -2614,6 +2614,7 @@ function renderEncargadosPlan(){
   p.addEventListener('click', (e)=>{
     const id=e.target && e.target.id;
     if(id==='btnEpPdf') pdfEncargadosPlan();
+    if(id==='btnEpFirmas') pdfEncargadosFirmas();
     
   });
 })();
@@ -2655,6 +2656,28 @@ async function pdfEncargadosPlan(){
     pdf.tabla({cols:[{t:'Docente',w:140},{t:'N°',w:30,al:'r'},{t:'Detalle',w:pdf.usable-170}],filas:ids.map(id=>[{t:nomDoc(id)},{t:String(por[id].length),al:'r'},{t:por[id].join('; ')}]),fs:8,pad:3.5});
   }
   await guardarArchivo('Encargados_de_planificacion_2027.pdf', pdf.blob());
+}
+
+// Encargados de planificación con firma: una fila por docente con el detalle de lo que planifica.
+async function pdfEncargadosFirmas(){
+  const pdf=await nuevoPdf({horizontal:false,titulo:'Encargados de planificación 2027 - Recepción y firma',subtitulo:'Docente responsable de coordinar la planificación por nivel y asignatura - Colegio María Montessori, Arica'});
+  const por={}, orden=[];
+  NIVELES_BASICA.forEach(nv=>ASIG_PLANIF.forEach(a=>{ const id=epGet(nv,a); if(!id) return;
+    if(!por[id]){ por[id]={}; orden.push(id); } (por[id][nv]=por[id][nv]||[]).push(a); }));
+  const unir=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0];
+  pdf.parrafo('Con mi firma declaro conocer la(s) asignatura(s) y el(los) nivel(es) cuya planificación me corresponde coordinar durante el año escolar 2027.',{fs:8.5,color:'0.3 0.3 0.3'});
+  const wd=150, wf=150, wp=pdf.usable-wd-wf;
+  const filas=orden.map(id=>[{t:nomDoc(id),bold:true},{t:Object.keys(por[id]).map(nv=>nv+'° básico: '+unir(por[id][nv])).join('\n')},{t:'\n\n'}]);
+  if(filas.length) pdf.tabla({cols:[{t:'Docente',w:wd},{t:'Nivel y asignatura que planifica',w:wp},{t:'Firma',w:wf}],filas,fs:9,pad:7});
+  else pdf.parrafo('Aún no hay encargados de planificación asignados.',{fs:9});
+  const sin=[]; NIVELES_BASICA.forEach(nv=>ASIG_PLANIF.forEach(a=>{ if(!epGet(nv,a)) sin.push(a+' '+nv+'°'); }));
+  if(sin.length) pdf.parrafo('Sin encargado asignado: '+sin.join('; ')+'.',{fs:8,color:'0.75 0.2 0.15'});
+  pdf.asegurar(80); pdf.y-=50;
+  const mx=pdf.mx, W=pdf.W;
+  pdf.line(mx,pdf.y,mx+200,pdf.y,0.8); pdf.text(mx,pdf.y-12,'Jefe(a) de Unidad Técnico Pedagógica',9,false);
+  pdf.line(W-mx-200,pdf.y,W-mx,pdf.y,0.8); pdf.text(W-mx-200,pdf.y-12,'Dirección',9,false);
+  pdf.y-=20;
+  await guardarArchivo('Encargados_de_planificacion_firmas_2027.pdf', pdf.blob());
 }
 
 // ============================================================
@@ -3987,6 +4010,7 @@ const DESCARGAS = [
   {k:'asigcurso', grupo:'PDF para imprimir', ico:'🎨', t:'Asignaturas por curso (gráfico)', d:'Una página por asignatura: cursos de 1° a 8° con el docente asignado al costado, por colores.', f:()=>pdfAsignaturasGrafico()},
   {k:'equipos', grupo:'PDF para imprimir', ico:'🧑‍🤝‍🧑', t:'Equipos de aula por curso', d:'Profesor jefe, diferencial, asistentes, psicólogo(a), fonoaudiólogo(a), terapeuta ocupacional e inspector(a) de cada curso.', f:()=>pdfEquiposAula()},
   {k:'encargados', grupo:'PDF para imprimir', ico:'📝', t:'Encargados de planificación por nivel', d:'Responsable de Lenguaje, Matemática, Ciencias e Historia en cada nivel.', f:()=>pdfEncargadosPlan()},
+  {k:'encargadosfirmas', grupo:'PDF para imprimir', ico:'✍️', t:'Encargados de planificación con firmas', d:'Una fila por docente con el nivel y la asignatura que planifica, y un recuadro para su firma, más firmas de UTP y Dirección.', f:()=>pdfEncargadosFirmas()},
   {k:'carga', grupo:'PDF para imprimir', ico:'🧮', t:'Carga horaria por docente', d:'Horas de aula, jornada, adicionales y contrato 2027 vs 2026 de cada docente.', f:()=>pdfCargaDocentes()},
   {k:'cargafirmas', grupo:'PDF para imprimir', ico:'✍️', t:'Carga horaria por docente con firma de recepción', d:'Hoja vertical por docente con el detalle de sus horas (aula, jornada, no lectivas, 60% y adicionales) y firma ante UTP. Tú eliges qué docentes incluir.', selector:true, f:()=>abrirSelectorRecepcion()},
   {k:'hcurso', grupo:'PDF para imprimir', ico:'🕒', t:'Horario por curso', d:'Una hoja horizontal por curso con su horario semanal, asignatura y docente de cada bloque.', f:()=>pdfHorariosCurso()},
