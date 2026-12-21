@@ -2279,7 +2279,8 @@ function hojaRecepcion(pdf,d){
 
   // Fila B: distribución del 60% | horas adicionales
   const det60=DETALLE60[d.id]||{};
-  const f60=DETALLE_60_KEYS.map(k=>par(k.label,fmtHM(det60[k.key]||0)));
+  // En la hoja de entrega no se muestra 'Desarrollo Profesional Docente' (solo aparecería si tuviera horas).
+  const f60=DETALLE_60_KEYS.filter(k=>k.key!=='desarrolloProfesional' || Number(det60[k.key]||0)>0).map(k=>par(k.label,fmtHM(det60[k.key]||0)));
   if(!d.pend){
     const suma=totalDetalle60De(d.id), dd=+(suma-d.otras).toFixed(2);
     f60.push(tot('Distribuido de '+fmtHM(d.otras)+(Math.abs(dd)>0.02?(dd>0?' (excede '+fmtHM(Math.abs(dd))+')':' (faltan '+fmtHM(Math.abs(dd))+')'):' (cuadra)'),fmtHM(suma)));
