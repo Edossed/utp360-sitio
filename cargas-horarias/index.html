@@ -4114,12 +4114,57 @@ async function CH_WEB_arrancar(){
     toast('Cambios guardados en el servidor');
   }};
   document.getElementById('entryLock').style.display = 'none';
-  UNLOCKED = CH_WEB.editor; applyLockState(); actualizarBotonGuardar();
+  CH_WEB.verTodo = !CH_WEB.editor && chTieneRol(CH_ROL_VER_TODO);
+  UNLOCKED = CH_WEB.editor || CH_WEB.verTodo; applyLockState(); actualizarBotonGuardar();
   if(!CH_WEB.editor){ const b = document.getElementById('btnLockToggle'); if(b) b.style.display = 'none'; }
+  if(CH_WEB.verTodo) chSoloLectura();
   const pill = document.getElementById('lockStatus');
   if(pill && CH_WEB.nombre) pill.title = 'Sesión UTP360: ' + CH_WEB.nombre;
   chPantalla(null);
   window.addEventListener('beforeunload', (e) => { if(DIRTY){ e.preventDefault(); e.returnValue = ''; } });
+}
+
+// ---------- Vista completa de solo lectura ----------
+// Rol en la planilla de accesos (Usuarios.Rol) que permite ver todas las pestañas sin editar.
+const CH_ROL_VER_TODO = 'cargas horarias ver todo';
+function chNorm(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+function chTieneRol(rol){
+  return String((window.UTP360 && window.UTP360.rol) || '').split(',').map(chNorm).includes(rol);
+}
+// Botones que modifican datos (se ocultan). Los de ver, filtrar y descargar siguen disponibles.
+const CH_BOTONES_EDICION = ['btnGuardarCambios','btnLockToggle','btnAgregarDocente','btnHGenerar','btnHBorrar','btnEqNivel',
+  'btnCargaRapida','btnHGenCurso','btnHLimpiarCurso','btnLimAgregar','btnRcAgregar','btnActAgregar','btnComAgregar',
+  'btnComAplicar','btnSolAgregar','hcGuardar','hcConfirmar','btnConfirmarAsig','btnEqNvAplicar','actListaOk','btnConfirmarEliminarDocente'];
+const CH_ATR_BOTON_EDICION = ['data-add','data-hactlista','data-hsalcp'];
+// Controles de datos sin atributo data-* que igual modifican datos.
+const CH_CONTROLES_EDICION = ['selectTramo','finMaxInp','hcFijo'];
+function chBloquearEdicion(raiz){
+  (raiz.querySelectorAll ? raiz : document).querySelectorAll('input,select,textarea,button').forEach(el => {
+    if(el.closest('#tabs') || el.closest('#chAvisoLectura')) return;
+    if(el.tagName === 'BUTTON'){
+      if(el.classList.contains('danger') || CH_BOTONES_EDICION.includes(el.id) || CH_ATR_BOTON_EDICION.some(a => el.hasAttribute(a))) el.style.display = 'none';
+      return;
+    }
+    const conDatos = Array.from(el.attributes).some(a => a.name.indexOf('data-') === 0 && a.name.indexOf('data-rec') !== 0);
+    if(conDatos || CH_CONTROLES_EDICION.includes(el.id)){ el.disabled = true; el.title = 'Solo lectura'; }
+  });
+}
+function chSoloLectura(){
+  // Ningún cambio queda pendiente ni se envía al servidor.
+  marcarSinGuardar = function(){ DIRTY = false; toast('Vista de solo lectura: este cambio no se guarda.'); };
+  CLAUDE_ARTIFACT = { publish: async function(){ const e = new Error('solo_lectura'); e.code = 'not_writer'; throw e; } };
+  const aviso = document.createElement('div'); aviso.id = 'chAvisoLectura';
+  aviso.setAttribute('style','background:#eef4fb;border-bottom:1px solid #cfdcec;color:#2f4a6b;padding:8px 18px;font-size:0.85rem;text-align:center;');
+  aviso.textContent = 'Vista completa de solo lectura: puedes revisar todas las pestañas y descargar documentos, pero no modificar datos.';
+  const tabs = document.getElementById('tabs');
+  if(tabs && tabs.parentNode) tabs.parentNode.insertBefore(aviso, tabs); else document.body.prepend(aviso);
+  const pill = document.getElementById('lockStatus'); if(pill) pill.textContent = 'Vista completa (solo lectura)';
+  chBloquearEdicion(document);
+  let pendiente = false;
+  new MutationObserver(() => {
+    if(pendiente) return; pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; chBloquearEdicion(document); });
+  }).observe(document.body, { childList:true, subtree:true });
 }
 
 CH_WEB_arrancar();
