@@ -7,10 +7,12 @@
 <title>UTP360 · Evalúa</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{
   --navy:#1f3a5f; --navy-2:#2b4d7a; --navy-soft:#e8eef6; --bg:#f4f6f9; --surface:#ffffff; --line:#dde3ea;
@@ -318,33 +320,69 @@ function cargando(on) { pendientes += on ? 1 : -1; if (pendientes < 0) pendiente
 const LECTURAS = ['catalogos', 'inicio', 'listarEvaluaciones', 'listarEstudiantes', 'obtenerMatriz', 'datosCarga',
   'resultados', 'comparativo', 'trayectoria', 'remedial', 'listarUsuarios', 'listarPermisos', 'imagenesEvaluacion'];
 const MEMORIA = { datos: {}, ttl: 5 * 60 * 1000 };
-function limpiarMemoria() { MEMORIA.datos = {}; }
+function limpiarMemoria() { MEMORIA.datos = {}; GENERACION++; Object.keys(EN_VUELO).forEach(function (k) { delete EN_VUELO[k]; }); }
+
+/* En las listas se muestra al instante lo ya visto (hasta 1 hora) y se actualiza por detrás.
+   Resultados, matriz y carga de respuestas conservan el plazo de 5 minutos. */
+const AL_INSTANTE = ['catalogos', 'inicio', 'listarEvaluaciones'];
+const EN_VUELO = {};
+let GENERACION = 0;
 
 function api(accion, datos, silencioso) {
   const cacheable = LECTURAS.indexOf(accion) >= 0;
   const clave = accion + '|' + JSON.stringify(datos || {});
   if (cacheable) {
     const m = MEMORIA.datos[clave];
-    if (m && Date.now() - m.t < MEMORIA.ttl) { try { return Promise.resolve(JSON.parse(m.txt)); } catch (e) {} }
+    if (m) {
+      const edad = Date.now() - m.t;
+      if (edad < MEMORIA.ttl) return Promise.resolve(JSON.parse(m.txt));
+      if (AL_INSTANTE.indexOf(accion) >= 0 && edad < 60 * 60 * 1000) {
+        consultar(accion, datos, clave, true).catch(function () {});
+        return Promise.resolve(JSON.parse(m.txt));
+      }
+    }
   }
   if (!silencioso) cargando(true);
-  return transporte(accion, datos).then(function (txt) {
+  return consultar(accion, datos, clave, cacheable).then(function (txt) {
     if (!silencioso) cargando(false);
-    let r; try { r = JSON.parse(txt); } catch (e) { throw new Error('Respuesta no válida del servidor.'); }
-    if (r.ok) {
-      if (cacheable) MEMORIA.datos[clave] = { t: Date.now(), txt: JSON.stringify(r.data) };
-      else if (['yo', 'logout', 'login', 'loginSSO'].indexOf(accion) < 0) limpiarMemoria();
-      return r.data;
-    }
-    if (r.error === 'SESION_EXPIRADA') { salirLocal('Su sesión expiró. Ingrese nuevamente.'); }
-    else if (r.error === 'DEBE_CAMBIAR_CLAVE') { mostrarCambio(); }
-    throw new Error(r.error);
+    return JSON.parse(txt);
   }, function (e) {
     if (!silencioso) cargando(false);
-    if (e.message === 'SESION_EXPIRADA') salirLocal('Su sesión expiró. Ingrese nuevamente.');
     throw e;
   });
 }
+
+/* Hace la consulta; si ya hay una igual en camino, la comparte. Devuelve los datos como texto. */
+function consultar(accion, datos, clave, cacheable) {
+  if (cacheable && EN_VUELO[clave]) return EN_VUELO[clave];
+  const generacion = GENERACION, token = S.token;
+  const promesa = transporte(accion, datos).then(function (txt) {
+    let r; try { r = JSON.parse(txt); } catch (e) { throw new Error('Respuesta no válida del servidor.'); }
+    if (r.ok) {
+      const dato = JSON.stringify(r.data);
+      if (cacheable) { if (generacion === GENERACION) MEMORIA.datos[clave] = { t: Date.now(), txt: dato }; }
+      else if (['yo', 'logout', 'login', 'loginSSO'].indexOf(accion) < 0) { limpiarMemoria(); setTimeout(precargar, 0); }
+      return dato;
+    }
+    if (token === S.token) {
+      if (r.error === 'SESION_EXPIRADA') salirLocal('Su sesión expiró. Ingrese nuevamente.');
+      else if (r.error === 'DEBE_CAMBIAR_CLAVE') mostrarCambio();
+    }
+    throw new Error(r.error);
+  }, function (e) {
+    if (e.message === 'SESION_EXPIRADA' && token === S.token) salirLocal('Su sesión expiró. Ingrese nuevamente.');
+    throw e;
+  });
+  if (cacheable) {
+    EN_VUELO[clave] = promesa;
+    const soltar = function () { if (EN_VUELO[clave] === promesa) delete EN_VUELO[clave]; };
+    promesa.then(soltar, soltar);
+  }
+  return promesa;
+}
+
+/* Trae por adelantado la lista que usan Evaluaciones, Carga, Resultados, Comparativos y Remediales. */
+function precargar() { if (S.token && S.user) api('listarEvaluaciones', {}, true).catch(function () {}); }
 
 function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function num(x, d) { if (x === null || x === undefined || x === '' || isNaN(x)) return '—'; return Number(x).toLocaleString('es-CL', { minimumFractionDigits: d === undefined ? 1 : d, maximumFractionDigits: d === undefined ? 1 : d }); }
@@ -386,6 +424,10 @@ function mostrarAcceso() {
   if (cq) { $('l-codigo').value = cq; $('campo-codigo').classList.remove('hidden'); }
   if (MODO_PORTAL && !$('l-usuario').value) { try { $('l-usuario').value = localStorage.getItem('pe_correo') || ''; } catch (e) {} }
   setTimeout(function () { ($('l-usuario').value ? $('l-clave') : $('l-usuario')).focus(); }, 50);
+  if (MODO_PORTAL && $('l-usuario').value) {
+    resolverPorCorreo($('l-usuario').value, normCodigo($('l-codigo').value))
+      .then(function (u) { return fetch(u + '?ping=1'); }).catch(function () {});
+  }
 }
 function mostrarCambio() { $('app').classList.add('hidden'); $('acceso').classList.remove('hidden'); $('form-login').classList.add('hidden'); $('form-cambio').classList.remove('hidden'); }
 function salirLocal(msg) { limpiarMemoria(); S.token = null; S.user = null; guardarSesion(null); mostrarAcceso(); if (msg) { $('login-error').textContent = msg; $('login-error').classList.remove('hidden'); } }
@@ -428,6 +470,7 @@ $('btn-salir').onclick = async function () { try { await api('logout', {}); } ca
 $('btn-menu').onclick = function () { $('menu').classList.toggle('abierto'); };
 
 async function iniciarApp() {
+  api('inicio', {}, true).catch(function () {});
   S.cat = await api('catalogos', {});
   S.user = S.cat.usuario;
   $('acceso').classList.add('hidden'); $('app').classList.remove('hidden');
@@ -435,6 +478,7 @@ async function iniciarApp() {
   $('cab-colegio').textContent = S.cat.colegio; document.title = 'UTP360 · Evalúa · ' + S.cat.colegio;
   construirMenu();
   ir('inicio');
+  precargar();
 }
 
 const VISTAS = [
@@ -467,7 +511,7 @@ function ir(v, params) {
   destruirGraficos();
   const fn = { inicio: vInicio, estudiantes: vEstudiantes, evaluaciones: vEvaluaciones, matriz: vMatriz, carga: vCarga, resultados: vResultados,
     comparativo: vComparativo, remediales: vRemediales, usuarios: vUsuarios, permisos: vPermisos, configuracion: vConfiguracion, bitacora: vBitacora, cuenta: vCuenta }[v];
-  $('principal').innerHTML = '';
+  $('principal').innerHTML = '<div class="panel vacio">Cargando…</div>';
   window.scrollTo(0, 0);
   Promise.resolve(fn(params || {})).catch(errorToast);
 }
