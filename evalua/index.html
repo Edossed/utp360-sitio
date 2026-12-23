@@ -1911,15 +1911,21 @@ function vistaRegistro() {
   if (MODO_PORTAL && mSso) {
     const pase = decodeURIComponent(mSso[1]);
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    const aviso = document.createElement('div');
+    aviso.textContent = 'Entrando a Evaluación…';
+    aviso.style.cssText = 'position:fixed;left:0;right:0;top:calc(50% + 44px);text-align:center;font-weight:600;color:#243a5e;z-index:9999;pointer-events:none';
+    document.body.appendChild(aviso);
     try {
       cargando(true);
       try { S.apiUrl = await resolverColegio(new URLSearchParams(location.search).get('c') || ''); } finally { cargando(false); }
       const r = await api('loginSSO', { token: pase });
       S.token = r.token; S.user = r.usuario; guardarSesion(r.token);
       await iniciarApp();
+      aviso.remove();
       if (r.ingresoAnterior) toast('Bienvenido(a). Último ingreso: ' + r.ingresoAnterior);
       return;
     } catch (e) {
+      aviso.remove();
       salirLocal(e.message && e.message !== 'SESION_EXPIRADA' ? e.message : '');
       return;
     }
