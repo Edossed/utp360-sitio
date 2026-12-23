@@ -405,7 +405,26 @@
       </div>`;
     resultBox.querySelectorAll('[data-sso]').forEach(btn => {
       btn.addEventListener('click', () => abrirConIngresoUnico(btn, data._codigo));
+      // El pase se pide antes del clic para que la herramienta abra más rápido.
+      const preparar = () => { if (!btn.disabled) pedirPase(btn.dataset.sso, data._codigo).catch(() => {}); };
+      preparar();
+      btn.addEventListener('pointerenter', preparar);
+      btn.addEventListener('focus', preparar);
     });
+  }
+
+  // Pases pedidos por adelantado. Cada uno sirve una sola vez y vence a los 2 minutos,
+  // por eso aquí se reutiliza como máximo durante 90 segundos.
+  const PASES = {};
+  function pedirPase(producto, codigo){
+    const guardado = PASES[producto];
+    if (guardado && guardado.codigo === codigo && Date.now() - guardado.t < 90000) return guardado.promesa;
+    const nuevo = { codigo: codigo, t: Date.now() };
+    const descartar = () => { if (PASES[producto] === nuevo) delete PASES[producto]; };
+    nuevo.promesa = llamarAppsScript(codigo, { accion: 'sso', producto: producto })
+      .then(r => { if (!(r && r.valid && r.token)) descartar(); return r; }, e => { descartar(); throw e; });
+    PASES[producto] = nuevo;
+    return nuevo.promesa;
   }
 
   // Herramientas con ingreso propio (Evalúa): pide un pase firmado y entra sin pedir clave.
@@ -415,9 +434,16 @@
     const enlace = btn.dataset.enlace;
     const ventana = window.open('', '_blank'); // se abre de inmediato para evitar el bloqueo de ventanas emergentes
     const textoOriginal = btn.textContent;
+    if (ventana) {
+      const nombre = textoOriginal.replace(/^Abrir\s+/, '');
+      ventana.document.write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrando…</title><body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;color:#243a5e;background:#f4f6f9"><div style="width:42px;height:42px;border:4px solid #d5dbe5;border-top-color:#243a5e;border-radius:50%;animation:g .8s linear infinite"></div><div style="font-size:18px;font-weight:600">Entrando a ' + escapeHtml(nombre) + '…</div><style>@keyframes g{to{transform:rotate(360deg)}}</style>');
+      ventana.document.close();
+    }
     btn.disabled = true; btn.textContent = 'Abriendo…';
     try {
-      const r = await llamarAppsScript(codigo, { accion: 'sso', producto: producto });
+      const pedido = pedirPase(producto, codigo);
+      delete PASES[producto]; // el pase sirve una sola vez
+      const r = await pedido;
       const destino = (r && r.valid && r.token) ? enlace + '#sso=' + encodeURIComponent(r.token) : enlace;
       if (ventana) ventana.location.href = destino; else window.location.href = destino;
     } catch (err) {
