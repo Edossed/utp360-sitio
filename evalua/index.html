@@ -1508,12 +1508,17 @@ async function generarRemedial() {
   try {
     const d = await api('remedial', { evalId: $('rm-eval').value, curso: $('rm-curso').value });
     S.cache.rem = d;
-    let imgs = {}, hayImg = false;
+    // Solo se consulta qué preguntas tienen imagen (rápido); las imágenes llegan después de mostrar el plan.
+    let conImagen = [];
     try {
       const pedidas = d.preguntasDescendidas.map(function (q) { return q.pregunta; });
-      if (pedidas.length) { const ri = await api('imagenesEvaluacion', { evalId: $('rm-eval').value, preguntas: pedidas }); imgs = ri.imagenes || {}; hayImg = Object.keys(imgs).length > 0; }
+      if (pedidas.length) {
+        const disp = (await api('imagenesEvaluacion', { evalId: d.evaluacion.id })).disponibles || [];
+        conImagen = pedidas.filter(function (p) { return disp.indexOf(p) >= 0; });
+      }
     } catch (e) { /* sin imágenes: el remedial funciona igual */ }
-    const imgTag = function (p, alto) { return imgs[p] ? '<img src="' + imgs[p] + '" alt="Pregunta ' + p + '" style="max-width:100%;max-height:' + (alto || 260) + 'px;border:1px solid var(--line);border-radius:6px;cursor:zoom-in" onclick="verImagen(this.src)">' : ''; };
+    const hayImg = conImagen.length > 0;
+    const imgTag = function (p, alto) { return conImagen.indexOf(p) >= 0 ? '<span class="rm-img" data-p="' + p + '" data-alto="' + (alto || 260) + '" style="display:inline-block;font-size:12px;color:var(--muted)">Cargando imagen…</span>' : ''; };
     $('rm-xls').disabled = false; $('rm-xls').onclick = function () { exportarRemedial(d).catch(errorToast); };
     const c = d.config, rs = d.resumen;
     let h = '<div class="panel doc-remedial">';
@@ -1533,7 +1538,7 @@ async function generarRemedial() {
       h += '<h3 style="margin:22px 0 8px">2. Acciones remediales (ordenadas por prioridad)</h3>';
       d.acciones.forEach(function (a, i) {
         h += '<div class="bloque"><h3><span>Acción ' + (i + 1) + ' · ' + esc(a.oa) + '</span><span class="chip ' + (a.prioridad === 'Crítica' ? 'alerta' : 'Elemental') + '">Prioridad ' + a.prioridad.toLowerCase() + '</span><span class="chip neutro">' + pct(a.pct) + ' de logro</span></h3>';
-        const ejercicios = hayImg ? a.preguntas.filter(function (x) { return imgs[x]; }).map(function (x) { return '<div style="display:inline-block;margin:0 10px 8px 0;vertical-align:top"><small style="color:var(--muted)">P' + x + '</small><br>' + imgTag(x, 280) + '</div>'; }).join('') : '';
+        const ejercicios = hayImg ? a.preguntas.filter(function (x) { return conImagen.indexOf(x) >= 0; }).map(function (x) { return '<div style="display:inline-block;margin:0 10px 8px 0;vertical-align:top"><small style="color:var(--muted)">P' + x + '</small><br>' + imgTag(x, 280) + '</div>'; }).join('') : '';
         h += '<dl>' + (Uu.indicador && a.indicador ? '<dt>Indicador de evaluación</dt><dd>' + esc(a.indicador) + '</dd>' : '') + '<dt>Habilidad</dt><dd>' + esc(a.habilidad) + ' — foco: ' + esc(a.foco) + '</dd><dt>Preguntas asociadas</dt><dd>' + a.preguntas.map(function (x) { return 'P' + x; }).join(', ') + '</dd>' + (ejercicios ? '<dt>Ejercicio del instrumento (recordatorio)</dt><dd>' + ejercicios + '</dd>' : '') + '<dt>Duración sugerida</dt><dd>' + a.sesiones + ' sesión(es) de 45 minutos</dd>';
         h += '<dt>Análisis del error</dt><dd><ul>' + a.errores.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></dd>';
         h += '<dt>Secuencia didáctica</dt><dd><ol>' + a.secuencia.map(function (s) { return '<li><b>' + esc(s.momento) + ':</b> ' + esc(s.descripcion) + '</li>'; }).join('') + '</ol></dd>';
@@ -1552,7 +1557,36 @@ async function generarRemedial() {
     h += '</div>';
     $('rm-res').innerHTML = h;
     $('rm-res').querySelectorAll('table.ord').forEach(function (tb) { hacerOrdenable(tb); });
+    if (hayImg) cargarImagenesRemedial(d.evaluacion.id, conImagen);
   } catch (e) { $('rm-res').innerHTML = '<div class="aviso error">' + esc(e.message) + '</div>'; }
+}
+/* Trae las imágenes en grupos pequeños y en paralelo, y las va poniendo a medida que llegan. */
+async function cargarImagenesRemedial(evalId, preguntas) {
+  const plan = $('rm-res').firstElementChild;
+  const aviso = document.createElement('div');
+  aviso.className = 'aviso no-imprimir';
+  plan.insertBefore(aviso, plan.firstChild);
+  let listas = 0;
+  const avisar = function () { aviso.textContent = 'Cargando imágenes de las preguntas: ' + listas + ' de ' + preguntas.length + '. Espere antes de imprimir.'; };
+  avisar();
+  const grupos = [];
+  for (let i = 0; i < preguntas.length; i += 2) grupos.push(preguntas.slice(i, i + 2));
+  const trabajar = async function () {
+    while (grupos.length && plan.isConnected) {
+      const grupo = grupos.shift();
+      let imgs = {};
+      try { imgs = (await api('imagenesEvaluacion', { evalId: evalId, preguntas: grupo }, true)).imagenes || {}; } catch (e) { /* se marca como no disponible */ }
+      grupo.forEach(function (p) {
+        plan.querySelectorAll('.rm-img[data-p="' + p + '"]').forEach(function (hueco) {
+          if (!imgs[p]) { hueco.textContent = 'Imagen no disponible'; return; }
+          hueco.innerHTML = '<img src="' + imgs[p] + '" alt="Pregunta ' + p + '" style="max-width:100%;max-height:' + hueco.dataset.alto + 'px;border:1px solid var(--line);border-radius:6px;cursor:zoom-in" onclick="verImagen(this.src)">';
+        });
+      });
+      listas += grupo.length; avisar();
+    }
+  };
+  await Promise.all([trabajar(), trabajar(), trabajar(), trabajar()]);
+  aviso.remove();
 }
 async function exportarRemedial(d) {
   const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Plan remedial');
