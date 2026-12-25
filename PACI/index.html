@@ -146,6 +146,22 @@ body{font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;font
 .rsp-det textarea{width:100%;min-height:60px;font-size:12px}
 .rsp-fijo{font-size:12px;color:#444;margin-bottom:6px}
 .rsp-nm{font-weight:normal;color:#666}
+
+/* BUSCADOR AMPLIADO */
+#modal-box{width:min(920px,94vw);max-width:none;min-width:0;height:88vh;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;}
+#modal-box h3{font-size:20px;}
+#filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+#filtros input{flex:3 1 300px;}
+#filtros select{flex:1 1 200px;}
+#filtros input,#filtros select{font-size:16px;padding:11px 12px;border:1.5px solid #000;background:#fff;}
+#f-cuenta{font-size:13px;color:#555;margin-bottom:6px;font-family:'Segoe UI',Arial,sans-serif;}
+#modal-list{flex:1;overflow-y:auto;min-height:0;}
+#modal .modal-item{padding:13px 15px;gap:10px;}
+#modal .modal-item .nombre{font-size:16px;}
+#modal .modal-item .detalle{font-size:13px;margin-top:2px;}
+.li-btn{background:#fff;border:1px solid #aaa;border-radius:4px;padding:8px 11px;cursor:pointer;font-size:13px;flex-shrink:0;}
+.li-vacio{text-align:center;color:#666;padding:24px;font-size:14px;}
+@media (max-width:700px){#modal-box{width:100vw;height:100vh;max-height:100vh;padding:14px;}}
 </style>
 </head>
 <body>
@@ -504,6 +520,10 @@ body{font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;font
 <div id="modal">
   <div id="modal-box">
     <h3>Seleccionar estudiante</h3>
+    <div id="filtros">
+      <input id="f-nombre" type="search" placeholder="🔍 Buscar por nombre o apellido" oninput="pintarLista()">
+      <select id="f-curso" aria-label="Filtrar por curso" onchange="pintarLista()"><option value="">Todos los cursos</option></select>
+    </div><div id="f-cuenta"></div>
     <div id="modal-list"></div>
     <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;">
       <button id="btn-papelera" onclick="alternarPapelera()" style="white-space:nowrap;flex:none;background:#fff;color:#555;border:1px solid #bbb;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:11px;">🗑️ Papelera</button>
@@ -1556,6 +1576,48 @@ function rspFirmaPIE(){const o=rspObtener();return (o.roles.pie.on&&o.roles.pie.
 
 rspConstruir();
 /* ===== FIN MÓDULO ===== */
+/* ── Buscador de estudiantes ── */
+let listaCache=[],listaModo='listado';
+const sinTildes=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ordenCurso=(a,b)=>String(a.curso||'').localeCompare(String(b.curso||''),'es',{numeric:true})||String(a.nombre||'').localeCompare(String(b.nombre||''),'es');
+function prepararFiltros(){
+  const s=document.getElementById('f-curso'),sel=s.value;
+  const cursos=[...new Set(listaCache.map(e=>String(e.curso||'')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  if(sel&&!cursos.includes(sel))cursos.push(sel);
+  s.innerHTML='<option value="">Todos los cursos</option>'+cursos.map(v=>`<option${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+}
+function pintarLista(){
+  const q=sinTildes(gV('f-nombre')).split(/\s+/).filter(Boolean),c=gV('f-curso');
+  const l=listaCache.filter(e=>q.every(p=>sinTildes(e.nombre).includes(p))&&(!c||e.curso===c));
+  l.sort(ordenCurso);
+  document.getElementById('f-cuenta').textContent=l.length+' de '+listaCache.length+' registro(s)';
+  const pap=listaModo==='papelera';
+  document.getElementById('modal-list').innerHTML=l.length?l.map(e=>`
+    <div class="modal-item" ${pap?'style="cursor:default"':`onclick="cargarEstudiante('${esc(e.id)}')"`}>
+      <div><div class="nombre">${esc(e.nombre)||'(Sin nombre)'}</div>
+      <div class="detalle"><b>${esc(e.curso)||'Sin curso'}</b> · ${esc(e.tipo_doc||'PACI')} · ${esc(String(e.anio||''))} · ${pap?'eliminado el '+esc(String(e.eliminado||'')):'modificado '+esc(String(e.fecha||''))}</div></div>
+      ${pap?`<button class="li-btn" data-n="${esc(e.nombre)}" onclick="restaurarEstudiante('${esc(e.id)}',this.dataset.n)">↩︎ Restaurar</button>`
+           :`<button class="li-btn" data-n="${esc(e.nombre)}" title="Enviar a la papelera" onclick="event.stopPropagation();eliminarEstudiante('${esc(e.id)}',this.dataset.n)">🗑️</button>`}
+    </div>`).join(''):`<p class="li-vacio">${listaCache.length?'Ningún registro coincide con los filtros.':(pap?'La papelera está vacía.':'No hay estudiantes guardados aún.')}</p>`;
+}
+async function abrirLista(modo){
+  listaModo=modo;verPapelera=modo==='papelera';
+  document.querySelector('#modal-box h3').textContent=verPapelera?'Papelera (estudiantes eliminados)':'Buscar estudiante';
+  document.getElementById('btn-papelera').textContent=verPapelera?'← Volver al listado':'🗑️ Papelera';
+  const list=document.getElementById('modal-list');
+  if(document.getElementById('modal').style.display!=='flex')document.getElementById('f-nombre').value='';
+  list.innerHTML='<p class="li-vacio"><span class="spinner"></span> Cargando desde Drive…</p>';
+  document.getElementById('f-cuenta').textContent='';
+  document.getElementById('modal').style.display='flex';
+  try{
+    const l=await serverCall(verPapelera?'listarPapelera':'listarEstudiantes');
+    if(listaModo!==modo)return;
+    if(l.error){list.innerHTML='<p class="li-vacio" style="color:red">'+esc(String(l.error))+'</p>';return;}
+    listaCache=l;prepararFiltros();pintarLista();document.getElementById('f-nombre').focus();
+  }catch(e){list.innerHTML='<p class="li-vacio" style="color:red">Sin conexión. Cierre e intente de nuevo.</p>';}
+}
+function mostrarModal(){return abrirLista('listado');}
+function mostrarPapelera(){return abrirLista('papelera');}
 if(claveSesion)cargarListado();else pedirClave();
 </script>
 </body>
