@@ -160,6 +160,8 @@ body{font-family:'Times New Roman',Georgia,serif;background:#fff;color:#000;font
 #modal .modal-item .nombre{font-size:16px;}
 #modal .modal-item .detalle{font-size:13px;margin-top:2px;}
 .li-btn{background:#fff;border:1px solid #aaa;border-radius:4px;padding:8px 11px;cursor:pointer;font-size:13px;flex-shrink:0;}
+.li-acciones{display:flex;gap:6px;flex-shrink:0;}
+.li-pdf{font-weight:700;border-color:#000;}
 .li-vacio{text-align:center;color:#666;padding:24px;font-size:14px;}
 @media (max-width:700px){#modal-box{width:100vw;height:100vh;max-height:100vh;padding:14px;}}
 </style>
@@ -1597,7 +1599,7 @@ function pintarLista(){
       <div><div class="nombre">${esc(e.nombre)||'(Sin nombre)'}</div>
       <div class="detalle"><b>${esc(e.curso)||'Sin curso'}</b> · ${esc(e.tipo_doc||'PACI')} · ${esc(String(e.anio||''))} · ${pap?'eliminado el '+esc(String(e.eliminado||'')):'modificado '+esc(String(e.fecha||''))}</div></div>
       ${pap?`<button class="li-btn" data-n="${esc(e.nombre)}" onclick="restaurarEstudiante('${esc(e.id)}',this.dataset.n)">↩︎ Restaurar</button>`
-           :`<button class="li-btn" data-n="${esc(e.nombre)}" title="Enviar a la papelera" onclick="event.stopPropagation();eliminarEstudiante('${esc(e.id)}',this.dataset.n)">🗑️</button>`}
+           :`<div class="li-acciones"><button class="li-btn li-pdf" title="Descargar el PDF" onclick="event.stopPropagation();pdfDesdeLista('${esc(e.id)}',this)">📄 PDF</button><button class="li-btn" data-n="${esc(e.nombre)}" title="Enviar a la papelera" onclick="event.stopPropagation();eliminarEstudiante('${esc(e.id)}',this.dataset.n)">🗑️</button></div>`}
     </div>`).join(''):`<p class="li-vacio">${listaCache.length?'Ningún registro coincide con los filtros.':(pap?'La papelera está vacía.':'No hay estudiantes guardados aún.')}</p>`;
 }
 async function abrirLista(modo){
@@ -1618,6 +1620,20 @@ async function abrirLista(modo){
 }
 function mostrarModal(){return abrirLista('listado');}
 function mostrarPapelera(){return abrirLista('papelera');}
+/* PDF desde el buscador: carga la ficha sin abrirla, genera el PDF y deja el formulario limpio. No guarda nada. */
+let pdfEnCurso=false;
+function vaciarFicha(){limpiarFormulario();RAD.forEach(n=>{if(n!=='repite'&&n!=='tipo_doc')document.querySelectorAll('input[name="'+n+'"]').forEach(r=>r.checked=false);});rspAplicar(null);sV('familia_estrategias','');}
+async function pdfDesdeLista(id,btn){
+  if(pdfEnCurso)return;pdfEnCurso=true;
+  const antes=btn.textContent;btn.textContent='Generando…';btn.disabled=true;
+  try{
+    const r=await serverCall('cargarEstudiante',id);
+    if(r.error){toast('❌ Error: '+esc(String(r.error)));return;}
+    estudianteId=null;estudianteBase=null;detenerAviso();
+    vaciarFicha();aplicarDatos(r.datos);generarPDF();vaciarFicha();
+  }catch(e){toast('❌ No se pudo generar el PDF. Revise la conexión.');}
+  finally{pdfEnCurso=false;btn.textContent=antes;btn.disabled=false;}
+}
 if(claveSesion)cargarListado();else pedirClave();
 </script>
 </body>
