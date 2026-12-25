@@ -1,0 +1,992 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fluidez Lectora 2° Básico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: barra superior con pestañas; cada vista es una columna de trabajo de hasta 1100px.
+   La lectura usa Andika (tipografía diseñada para lectores iniciales); la interfaz, Atkinson Hyperlegible. */
+:root{
+  --bg:#F3F6F7; --surface:#FFFFFF; --ink:#15232B; --muted:#5A6A73; --line:#D9E1E5;
+  --accent:#2C55C4; --accent-ink:#FFFFFF; --accent-soft:#E6ECFB;
+  --mark:#FFD94A; --err:#C9352B; --err-soft:#FBE2DF;
+  --c1:#C0392B; --c2:#DD6A2B; --c3:#E3A12F; --c4:#9DB13A; --c5:#3E9D68; --c6:#1E7A58;
+  --font-ui:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-read:"Andika", "Atkinson Hyperlegible", "Comic Sans MS", system-ui, sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F161A; --surface:#172127; --ink:#E5ECEF; --muted:#94A4AC; --line:#2A3841;
+  --accent:#86A2F2; --accent-ink:#0F161A; --accent-soft:#1E2A47;
+  --mark:#C9A520; --err:#FF7B6F; --err-soft:#4A211D;
+  --c1:#E35B4C; --c2:#EE8547; --c3:#EDB650; --c4:#B5C75A; --c5:#5DBB86; --c6:#3FA27D;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F161A; --surface:#172127; --ink:#E5ECEF; --muted:#94A4AC; --line:#2A3841;
+  --accent:#86A2F2; --accent-ink:#0F161A; --accent-soft:#1E2A47;
+  --mark:#C9A520; --err:#FF7B6F; --err-soft:#4A211D;
+  --c1:#E35B4C; --c2:#EE8547; --c3:#EDB650; --c4:#B5C75A; --c5:#5DBB86; --c6:#3FA27D;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Barra superior */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+.brand b{font-size:18px;letter-spacing:-.01em}
+.brand span{font-size:13px;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:700}
+nav.tabs button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+nav.tabs button:hover{color:var(--ink)}
+
+main{padding-block:22px 80px}
+.banner{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-size:14px}
+.banner.warn{border-color:var(--c3)}
+
+/* Controles */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{padding:12px 20px;font-size:17px}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
+label.f input,label.f select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;font-weight:400;color:var(--ink);min-width:0}
+textarea{width:100%;min-height:70px;resize:vertical}
+
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-title h2{font-size:22px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+
+/* Chips de categoría */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 7px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--cc) 16%,var(--surface));color:var(--ink)}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.k1{--cc:var(--c1)}.k2{--cc:var(--c2)}.k3{--cc:var(--c3)}.k4{--cc:var(--c4)}.k5{--cc:var(--c5)}.k6{--cc:var(--c6)}.k0{--cc:var(--line)}
+.eje{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+
+/* Vista curso */
+.course-switch{display:flex;gap:6px;flex-wrap:wrap}
+.course-switch button{border:1px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.course-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.kpi .v{font-size:26px;font-weight:700}
+.kpi .l{font-size:13px;color:var(--muted)}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dist{margin-bottom:18px}
+.dist .bar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--line)}
+.dist .bar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table.grid{border-collapse:collapse;width:100%;font-size:14px}
+table.grid th,table.grid td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.grid th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:var(--surface);position:sticky;top:0}
+table.grid tr:last-child td{border-bottom:0}
+table.grid td.n{color:var(--muted);width:36px}
+table.grid td.name{min-width:200px}
+table.grid td.name button{border:0;background:none;padding:0;cursor:pointer;font-weight:700;text-align:left}
+table.grid td.name button:hover{color:var(--accent);text-decoration:underline}
+td.cell{text-align:center!important;min-width:46px}
+.pc{display:inline-block;min-width:38px;padding:3px 0;border-radius:6px;font-weight:700;background:color-mix(in srgb,var(--cc) 22%,var(--surface))}
+.pc.empty{background:none;color:var(--line);font-weight:400}
+.criteria{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.criteria .panel{font-size:13.5px}
+.criteria h3{font-size:16px;margin-bottom:6px}
+.criteria ul{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+@media (max-width:800px){.criteria{grid-template-columns:1fr}}
+
+/* Evaluación */
+.stepper{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:18px}
+.stepper div{flex:1 1 110px;padding:8px 10px;border-top:4px solid var(--line);font-size:13px;color:var(--muted);font-weight:700}
+.stepper div.on{border-color:var(--accent);color:var(--ink)}
+.stepper div.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.texts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tcard{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.tcard:hover{border-color:var(--muted)}
+.tcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tcard .t{font-weight:700;font-size:16px;font-family:var(--font-read)}
+.tcard .meta{font-size:12.5px;color:var(--muted)}
+.tcard .used{font-size:12px;color:var(--c2);font-weight:700}
+
+.reader-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:12px}
+.timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.timer.run{color:var(--accent)}
+.timer.end{color:var(--err)}
+.hint{padding:10px 14px;border-radius:8px;background:var(--accent-soft);font-weight:700;margin-bottom:12px}
+.hint.alert{background:var(--err-soft);color:var(--ink)}
+.counters{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.counters b{font-size:20px;display:block}
+.reading{font-family:var(--font-read);font-size:var(--fs,28px);line-height:1.75;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;user-select:none;-webkit-user-select:none}
+.reading h3{font-size:1.1em;text-align:center;margin-bottom:.4em;line-height:1.5}
+.reading p{margin:0 0 .5em}
+.reading p.li{padding-left:1em}
+.reading p.hd{font-weight:700}
+.w{cursor:pointer;border-radius:5px;padding:0 2px;margin:0 -2px;transition:background .1s}
+.w:hover{background:var(--accent-soft)}
+.w.err{background:var(--err-soft);color:var(--err);text-decoration:line-through;text-decoration-thickness:2px}
+.w.last{background:var(--mark);color:#15232B;box-shadow:0 0 0 2px var(--mark)}
+.w.after{opacity:.35}
+.reading.locked .w{cursor:default}
+.recuadro{margin-top:14px;border:2px dashed var(--line);border-radius:var(--r);padding:12px 16px;font-family:var(--font-read);font-size:calc(var(--fs,28px)*.7)}
+.recuadro b{display:block;margin-bottom:4px}
+.fs{display:inline-flex;gap:4px}
+
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 12px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.opt:hover{border-color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.opt .lt{font-weight:700;min-width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line);font-size:12px;flex:none}
+.opt.ok .lt{background:var(--c5);border-color:var(--c5);color:#fff}
+.q{padding:14px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .qt{font-size:17px;font-weight:700;margin:6px 0 10px;font-family:var(--font-read)}
+.expr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.expr .opt{flex-direction:column}
+.expr .opt b{font-size:15px}
+.expr .opt span{font-size:12.5px;color:var(--muted)}
+@media (max-width:800px){.expr{grid-template-columns:1fr 1fr}}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;border-top:5px solid var(--cc)}
+.res .v{font-size:30px;font-weight:700}
+.res .l{font-size:13px;color:var(--muted)}
+@media (max-width:800px){.results{grid-template-columns:1fr 1fr}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:20px}
+
+/* Ficha */
+.chart{width:100%;height:auto;display:block}
+.chart text{font-family:var(--font-ui);font-size:11px;fill:var(--muted)}
+.chart .pt text{fill:var(--ink);font-weight:700;font-size:12px}
+
+.split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.key{font-size:12px;color:var(--c5);font-weight:700}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:700;z-index:20;max-width:calc(100% - 32px)}
+.empty-state{text-align:center;padding:40px 20px}
+.empty-state h2{margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>Fluidez Lectora</b><span>2° Básico · Colegio María Montessori</span></div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Capa UTP360: la misma interfaz de datos que usaba la página en claude.ai,
+   respaldada por Google Sheets a través de Apps Script. */
+(() => {
+  const URL_SERVIDOR = "https://script.google.com/macros/s/AKfycbzqq7jHApkp2biKxG16g-SOo-CqxEFk5dbx-jIsc-BOvP7AVCtQ7VzAks0bC4YXDdk/exec";
+  if (!URL_SERVIDOR) return;
+  const CLAVE_SESION = "fl-sesion";
+  let token = "";
+  try { token = localStorage.getItem(CLAVE_SESION) || ""; } catch {}
+
+  async function pedir(accion, datos) {
+    const r = await fetch(URL_SERVIDOR, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion, token, datos }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    return j.data;
+  }
+  const guardarSesion = t => { token = t; try { localStorage.setItem(CLAVE_SESION, t); } catch {} };
+
+  function pedirIngreso(aviso) {
+    if (document.getElementById("fl-ingreso")) return;
+    const d = document.createElement("div");
+    d.id = "fl-ingreso";
+    d.style.cssText = "position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#f4f6f9;color:#243a5e;padding:24px;text-align:center;font-family:system-ui,sans-serif";
+    d.innerHTML = '<h2 style="margin:0">UTP360 · Fluidez Lectora</h2><p style="margin:0">Ingrese desde su panel UTP360.</p><p role="alert" style="margin:0;color:#b3261e"></p>' +
+      '<a href="https://utp360.cl/acceso.html" target="_blank" rel="noopener" style="padding:10px 24px;background:#243a5e;color:#fff;border-radius:8px;text-decoration:none">Abrir mi panel</a>';
+    d.querySelector("[role=alert]").textContent = aviso || "";
+    document.body.appendChild(d);
+  }
+  /* Espera a que otra pestaña, abierta desde el panel, deje una sesión nueva. */
+  function esperarSesion(aviso) {
+    pedirIngreso(aviso);
+    return new Promise(listo => {
+      const revisar = e => {
+        if (e.key !== CLAVE_SESION || !e.newValue) return;
+        token = e.newValue; removeEventListener("storage", revisar);
+        document.getElementById("fl-ingreso")?.remove(); listo();
+      };
+      addEventListener("storage", revisar);
+    });
+  }
+
+  async function ingresar() {
+    const pase = new URLSearchParams(location.hash.slice(1)).get("sso");
+    let aviso = "";
+    if (pase) {
+      history.replaceState(null, "", location.pathname + location.search);
+      try { return guardarSesion((await pedir("loginSSO", { token: pase })).token); }
+      catch (err) { aviso = err.message; token = ""; }
+    }
+    if (!token || aviso) await esperarSesion(aviso);
+  }
+
+  const oyentes = { estudiantes: [], tomas: [], umbrales: [] };
+  let ultimo = null;
+  const copia = o => ({ ...o });
+  function avisar() {
+    if (!ultimo) return;
+    for (const c of ["estudiantes", "tomas"]) {
+      const snap = { metadata: { fromCache: false }, docs: ultimo[c].map(d => ({ id: d.id, data: () => copia(d) })) };
+      oyentes[c].forEach(f => f(snap));
+    }
+    oyentes.umbrales.forEach(f => f({ exists: !!ultimo.umbrales && ultimo.umbrales.muyRapida !== "", data: () => copia(ultimo.umbrales) }));
+  }
+
+  let cargando = null;
+  async function cargar() {
+    try { ultimo = await pedir("leer"); avisar(); }
+    catch (err) {
+      if (err.message !== "SESION_EXPIRADA") throw err;
+      await esperarSesion("La sesión venció.");
+      return cargar();
+    }
+  }
+  const refrescar = () => cargando || (cargando = cargar().finally(() => { cargando = null; }));
+
+  async function escribir(accion, datos) {
+    let r;
+    try { r = await pedir(accion, datos); }
+    catch (err) {
+      if (err.message !== "SESION_EXPIRADA") throw err;
+      await esperarSesion("La sesión venció. No cierre esta pestaña: abra Fluidez Lectora desde el panel y vuelva aquí para guardar.");
+      r = await pedir(accion, datos);
+    }
+    refrescar().catch(() => {});
+    return r;
+  }
+
+  const db = {
+    collection: nombre => ({
+      onSnapshot: (f, fallo) => { oyentes[nombre].push(f); refrescar().catch(fallo); },
+      add: datos => escribir("agregarToma", datos)
+    }),
+    doc: ruta => {
+      const [col, id] = ruta.split("/");
+      return {
+        onSnapshot: f => { oyentes.umbrales.push(f); },
+        set: datos => escribir(col === "config" ? "guardarUmbrales" : "agregarEstudiante", datos),
+        delete: () => escribir("borrarToma", { id })
+      };
+    }
+  };
+
+  const descargas = {
+    save: async ({ filename, data }) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
+      a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    }
+  };
+
+  let lista = null;
+  window.claude = {
+    use: async nombre => {
+      if (nombre === "downloads") return descargas;
+      await (lista || (lista = ingresar()));
+      // Cada 30 s se traen las tomas registradas en otros equipos.
+      if (!db.reloj) db.reloj = setInterval(() => { if (!document.hidden) refrescar().catch(() => {}); }, 30000);
+      return db;
+    }
+  };
+})();
+</script>
+<script>
+/* ---------- Lecturas (originales, a imitación del cuadernillo prototipo Impulso Lector) ---------- */
+const TEXTOS = [
+{ id:"t1", titulo:"El sombrero de Rana", tipo:"Literario", genero:"Cuento", nivel:"Inicial",
+  parrafos:[
+  "Rana tenía un sombrero amarillo muy grande. Un día de viento, el sombrero salió volando.",
+  "—¡Mi sombrero! —gritó Rana.",
+  "El sombrero pasó sobre el árbol de Búho y cayó en la laguna. Pato lo vio flotar y nadó hasta él.",
+  "—Este sombrero será mi bote —dijo Pato, y se subió encima.",
+  "Rana llegó corriendo y vio a Pato muy contento.",
+  "—Es mi sombrero, pero puedes usarlo un rato —le dijo Rana.",
+  "Los dos jugaron toda la tarde en la laguna. Al final, Pato le devolvió el sombrero, un poco mojado, y le dio las gracias."],
+  preguntas:[
+  {eje:"Localizar", q:"¿Dónde cayó el sombrero de Rana?", ops:["En el árbol de Búho.","En la laguna.","En la casa de Pato."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Por qué Pato estaba contento?", ops:["Porque encontró un bote para jugar.","Porque Rana le regaló el sombrero para siempre.","Porque le gustaba el viento."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Cómo es Rana en este cuento?", ops:["Enojona.","Generosa.","Miedosa."], ok:1},
+  {eje:"Reflexionar", q:"¿Qué habrías hecho tú si fueras Rana? ¿Por qué? Usa información del texto.", abierta:true,
+   guia:"Completa: da una acción y la justifica con algo del texto (prestar el sombrero, jugar con Pato). Parcial: opina sin justificar. Incorrecta: no responde o no se relaciona con el texto."}]},
+
+{ id:"t2", titulo:"El caracol", tipo:"No literario", genero:"Texto informativo", nivel:"Inicial",
+  parrafos:[
+  "El caracol es un animal pequeño y lento. Lleva su casa en la espalda: una concha dura que lo protege. Cuando tiene miedo o hace mucho calor, se esconde dentro de ella.",
+  "El caracol no tiene patas. Se mueve con un pie blando que deja un camino de baba brillante. Esa baba lo ayuda a deslizarse sin lastimarse.",
+  "En la cabeza tiene cuatro antenas. En las dos más largas están sus ojos. Con las más cortas toca y huele lo que encuentra.",
+  "Le gusta vivir en lugares húmedos y come hojas, frutas y verduras."],
+  recuadro:{titulo:"¿Sabías que…?", lineas:["Cuando hace mucho frío o mucho calor, el caracol se encierra en su concha y puede dormir durante varias semanas."]},
+  preguntas:[
+  {eje:"Localizar", q:"¿Dónde tiene los ojos el caracol?", ops:["En las antenas largas.","En las antenas cortas.","En la concha."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Para qué le sirve la baba al caracol?", ops:["Para comer hojas.","Para moverse sin lastimarse.","Para esconderse del calor."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿De qué trata el texto?", ops:["De cómo es y cómo vive el caracol.","De un caracol que se perdió.","De cómo cuidar un jardín."], ok:0},
+  {eje:"Reflexionar", q:"¿Te gustaría tener un caracol como mascota? ¿Por qué? Usa información del texto.", abierta:true,
+   guia:"Completa: opina (sí o no) y da una razón basada en el texto (necesita humedad, come hojas, es lento). Parcial: opina sin razón del texto. Incorrecta: no responde."}]},
+
+{ id:"t3", titulo:"Cómo plantar un poroto", tipo:"No literario", genero:"Texto instructivo", nivel:"Intermedio",
+  parrafos:[
+  "## Materiales:",
+  "• Un vaso de plástico transparente.",
+  "• Algodón.",
+  "• Un poroto.",
+  "• Agua.",
+  "## Pasos:",
+  "• 1. Pon un poco de algodón en el fondo del vaso.",
+  "• 2. Coloca el poroto sobre el algodón, junto a la pared del vaso, para que puedas verlo.",
+  "• 3. Moja el algodón con un poco de agua. No debe quedar inundado.",
+  "• 4. Deja el vaso cerca de una ventana donde llegue la luz.",
+  "• 5. Cada día, revisa el algodón. Si está seco, agrégale unas gotas de agua.",
+  "En pocos días verás que el poroto se abre y le sale una raíz blanca. Después aparecerá un tallo con dos hojitas verdes. ¡Tu planta está creciendo!"],
+  recuadro:{titulo:"Consejo", lineas:["Anota en un cuaderno lo que ves cada día y dibuja cómo va cambiando tu poroto."]},
+  preguntas:[
+  {eje:"Localizar", q:"¿Qué se pone en el fondo del vaso?", ops:["Tierra.","Algodón.","Agua."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Por qué hay que poner el poroto junto a la pared del vaso?", ops:["Para que no se moje.","Para poder ver cómo crece.","Para que reciba menos luz."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Para qué sirve este texto?", ops:["Para enseñar a plantar un poroto.","Para contar la historia de un poroto.","Para describir distintos tipos de plantas."], ok:0},
+  {eje:"Reflexionar", q:"¿Qué paso crees que es el más importante para que el poroto crezca? ¿Por qué?", abierta:true,
+   guia:"Completa: elige un paso y explica su importancia con información del texto (agua, luz). Parcial: nombra un paso sin explicar. Incorrecta: no responde."}]},
+
+{ id:"t4", titulo:"El ratón que quería ser grande", tipo:"Literario", genero:"Fábula", nivel:"Intermedio",
+  parrafos:[
+  "En un granero vivía Pipo, un ratón muy pequeño. Todos los días miraba a Caballo y suspiraba.",
+  "—Quisiera ser grande y fuerte como tú —le decía.",
+  "Una noche, una tormenta botó una tabla y la puerta del granero quedó trabada. Los animales no podían salir y el agua comenzaba a entrar.",
+  "Caballo empujó con todas sus fuerzas, pero la puerta no se movió. Vaca y Oveja también lo intentaron, sin suerte.",
+  "Entonces Pipo vio un agujero chiquito junto a la puerta. Se metió por él, llegó al otro lado y mordió la cuerda que sujetaba la tabla. ¡Crac! La tabla cayó y la puerta se abrió.",
+  "—Gracias, Pipo —dijo Caballo—. Hoy tu tamaño fue tu mejor fuerza.",
+  "Desde ese día, Pipo nunca más quiso ser otro."],
+  preguntas:[
+  {eje:"Localizar", q:"¿Qué hizo Pipo para abrir la puerta?", ops:["La empujó con fuerza.","Mordió la cuerda que sujetaba la tabla.","Llamó a Vaca y a Oveja."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Por qué Pipo pudo llegar al otro lado de la puerta?", ops:["Porque era pequeño y cabía por el agujero.","Porque Caballo lo ayudó.","Porque la puerta estaba abierta."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Qué quiere decir Caballo con «Hoy tu tamaño fue tu mejor fuerza»?", ops:["Que Pipo debe comer más para crecer.","Que ser pequeño le sirvió para salvarlos.","Que Pipo es más fuerte que Caballo."], ok:1},
+  {eje:"Reflexionar", q:"¿Crees que Pipo tenía razón al querer ser grande al comienzo del cuento? ¿Por qué?", abierta:true,
+   guia:"Completa: opina y justifica con lo que pasó en el cuento (ser pequeño lo ayudó). Parcial: opina sin usar el texto. Incorrecta: no responde."}]},
+
+{ id:"t5", titulo:"El picaflor de Arica", tipo:"No literario", genero:"Texto informativo", nivel:"Intermedio",
+  parrafos:[
+  "El picaflor de Arica es una de las aves más pequeñas de Chile. Mide cerca de ocho centímetros, casi lo mismo que un lápiz corto, y pesa menos que una moneda.",
+  "Vive en los valles de Azapa, Lluta y Camarones, en el norte de nuestro país. Allí se alimenta del néctar, que es el líquido dulce de las flores. Para tomarlo, usa su pico largo y delgado. También come pequeños insectos.",
+  "El macho tiene plumas verdes y una mancha morada brillante en el cuello. La hembra es de color más claro.",
+  "Hoy quedan muy pocos picaflores de Arica, porque se han cortado muchas plantas nativas donde comen y hacen sus nidos. Por eso, es importante cuidar los árboles y las flores de los valles."],
+  recuadro:{titulo:"Ficha del picaflor de Arica", lineas:["Tamaño: 8 centímetros.","Alimento: néctar e insectos.","Hogar: valles del norte de Chile.","Estado: en peligro."]},
+  preguntas:[
+  {eje:"Localizar", q:"¿Qué es el néctar?", ops:["El líquido dulce de las flores.","Un insecto pequeño.","Una planta del valle."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Por qué quedan pocos picaflores de Arica?", ops:["Porque se cortaron plantas donde comen y hacen nidos.","Porque no les gusta el néctar.","Porque se fueron a vivir al sur."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Qué información entrega la ficha del recuadro?", ops:["Un resumen de los datos más importantes del picaflor.","Los pasos para hacer un nido.","Un cuento sobre un picaflor."], ok:0},
+  {eje:"Reflexionar", q:"¿Qué podrías hacer tú para ayudar a cuidar al picaflor de Arica? Usa información del texto.", abierta:true,
+   guia:"Completa: propone una acción relacionada con el texto (cuidar o plantar flores y árboles nativos, no cortarlos). Parcial: acción general sin relación clara con el texto. Incorrecta: no responde."}]},
+
+{ id:"t6", titulo:"El volantín de Tomás", tipo:"Literario", genero:"Cuento", nivel:"Avanzado",
+  parrafos:[
+  "Tomás armó un volantín rojo con papel de seda, palitos y mucho hilo. Lo llevó al cerro con su abuela Rosa.",
+  "—Corre contra el viento y suelta el hilo de a poco —le explicó la abuela.",
+  "Tomás corrió y corrió, pero el volantín daba vueltas y caía al suelo. Lo intentó tres veces, y las tres veces terminó con el volantín enredado en un arbusto.",
+  "—No sirvo para esto —dijo Tomás, muy triste, y se sentó sobre una piedra.",
+  "La abuela se sentó a su lado y esperó en silencio. De pronto, una brisa fuerte le movió el pelo.",
+  "—¡Ahora, Tomás! —dijo ella.",
+  "Tomás se levantó de un salto, corrió y soltó el hilo despacito. El volantín subió y subió hasta parecer una pequeña mancha roja en el cielo azul.",
+  "—¡Lo logré! —gritó Tomás.",
+  "—Lo lograste porque no te rendiste —respondió la abuela, sonriendo."],
+  preguntas:[
+  {eje:"Localizar", q:"¿Con quién fue Tomás al cerro?", ops:["Con su abuela.","Con su papá.","Con sus amigos."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Por qué el volantín por fin pudo subir?", ops:["Porque Tomás le puso más hilo.","Porque llegó una brisa fuerte.","Porque la abuela lo hizo volar."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Cómo se sentía Tomás cuando dijo «No sirvo para esto»?", ops:["Desanimado.","Asustado.","Aburrido."], ok:0},
+  {eje:"Reflexionar", q:"La abuela dijo: «Lo lograste porque no te rendiste». ¿Estás de acuerdo? ¿Por qué?", abierta:true,
+   guia:"Completa: opina y lo justifica con hechos del cuento (lo intentó varias veces, volvió a correr). Parcial: opina sin justificar. Incorrecta: no responde."}]},
+
+{ id:"t7", titulo:"Canelo espera frente al mar", tipo:"Literario", genero:"Cuento", nivel:"Avanzado",
+  parrafos:[
+  "Un domingo, Martina fue con su familia a la playa Chinchorro. Mientras su papá armaba el quitasol, ella vio a un perro café sentado junto a la orilla. Tenía las orejas caídas y miraba el mar sin moverse.",
+  "—¿Por qué estará tan solo? —preguntó Martina.",
+  "—Tal vez espera a alguien —contestó su mamá.",
+  "Martina le llevó agua en un platito. El perro bebió, movió la cola y volvió a mirar el mar.",
+  "Por la tarde, un bote de pescadores se acercó a la playa. Cuando el perro lo vio, saltó y comenzó a ladrar de alegría. Un pescador de gorro azul bajó del bote y el perro corrió a sus brazos.",
+  "—¡Canelo! —dijo el hombre—. Todos los días me esperas aquí.",
+  "El pescador vio el platito de agua y le sonrió a Martina.",
+  "—Gracias por cuidarlo —le dijo, y le regaló una concha rosada.",
+  "Esa noche, Martina guardó la concha junto a su cama. Cada vez que la miraba, se acordaba de Canelo esperando frente al mar."],
+  preguntas:[
+  {eje:"Localizar", q:"¿Qué le llevó Martina al perro?", ops:["Comida.","Agua en un platito.","Una concha rosada."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Por qué el perro miraba el mar sin moverse?", ops:["Porque esperaba a su dueño pescador.","Porque le tenía miedo al agua.","Porque estaba perdido."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Qué quiere decir que el perro tenía «las orejas caídas»?", ops:["Que estaba enfermo.","Que parecía triste.","Que tenía calor."], ok:1},
+  {eje:"Reflexionar", q:"¿Qué opinas de lo que hizo Martina? ¿Por qué? Usa información del texto.", abierta:true,
+   guia:"Completa: opina y menciona una acción del texto (le dio agua, se preocupó por el perro). Parcial: opina sin mencionar el texto. Incorrecta: no responde."}]},
+
+{ id:"t8", titulo:"El pingüino de Humboldt", tipo:"No literario", genero:"Texto informativo", nivel:"Avanzado",
+  parrafos:[
+  "El pingüino de Humboldt vive en las costas de Chile y Perú. Es un ave, pero no puede volar. Sus alas son cortas y duras, y funcionan como aletas para nadar muy rápido bajo el agua.",
+  "Mide entre cincuenta y setenta centímetros. Tiene la espalda negra, el pecho blanco y una franja negra con forma de herradura sobre el pecho. Alrededor del pico tiene piel rosada, sin plumas.",
+  "Se alimenta de peces pequeños, como sardinas y anchovetas, que atrapa con su pico. Puede bucear muchos metros para encontrarlos.",
+  "Hace sus nidos en cuevas o en hoyos que cava en la tierra, cerca del mar. Allí la hembra pone dos huevos, y el macho y la hembra se turnan para cuidarlos.",
+  "Hoy este pingüino está amenazado, porque la basura en el mar y la pesca excesiva dañan su hogar y su comida."],
+  recuadro:{titulo:"Partes del pingüino", lineas:["Pico: le sirve para atrapar peces.","Aletas: le sirven para nadar.","Patas palmeadas: lo ayudan a moverse en el agua."]},
+  preguntas:[
+  {eje:"Localizar", q:"¿Qué come el pingüino de Humboldt?", ops:["Algas y conchas.","Peces pequeños, como sardinas.","Insectos de la playa."], ok:1},
+  {eje:"Interpretar y relacionar", q:"¿Por qué el pingüino de Humboldt no puede volar?", ops:["Porque sus alas funcionan como aletas para nadar.","Porque pesa mucho.","Porque vive en cuevas."], ok:0},
+  {eje:"Interpretar y relacionar", q:"¿Qué información entrega el recuadro «Partes del pingüino»?", ops:["Para qué sirven algunas partes de su cuerpo.","Dónde hace sus nidos.","Qué peligros tiene."], ok:0},
+  {eje:"Reflexionar", q:"¿Qué podrían hacer las personas para proteger al pingüino de Humboldt? Usa información del texto.", abierta:true,
+   guia:"Completa: propone una acción ligada al texto (no botar basura al mar, pescar menos). Parcial: acción general sin relación con el texto. Incorrecta: no responde."}]}
+];
+
+const CURSOS = [{id:"2A",nombre:"2° Básico A"},{id:"2B",nombre:"2° Básico B"},{id:"2C",nombre:"2° Básico C"}];
+
+/* ---------- Categorías ---------- */
+const DEF_UMB = {muyRapida:85, rapida:65, mediaAlta:47, mediaBaja:29, lenta:22};
+const VEL_CATS = [
+  {k:6, n:"Muy rápida"},{k:5, n:"Rápida"},{k:4, n:"Media alta"},
+  {k:3, n:"Media baja"},{k:2, n:"Lenta"},{k:1, n:"Muy lenta"}];
+function catVel(p){
+  const u = state.umb;
+  if (p >= u.muyRapida) return VEL_CATS[0];
+  if (p >= u.rapida) return VEL_CATS[1];
+  if (p >= u.mediaAlta) return VEL_CATS[2];
+  if (p >= u.mediaBaja) return VEL_CATS[3];
+  if (p >= u.lenta) return VEL_CATS[4];
+  return VEL_CATS[5];
+}
+const EXPR = [
+  {v:1, n:"No lector", d:"No decodifica o solo reconoce letras aisladas.", k:1},
+  {v:2, n:"Silábica", d:"Lee sílaba a sílaba, sin unir las palabras.", k:2},
+  {v:3, n:"Palabra a palabra", d:"Lee palabras aisladas, sin unidades de sentido.", k:3},
+  {v:4, n:"Unidades cortas", d:"Agrupa 2 o 3 palabras; respeta algunos signos.", k:5},
+  {v:5, n:"Fluida", d:"Respeta la puntuación, con entonación y sentido.", k:6}];
+function catPrec(p){ return p >= 95 ? {n:"Independiente",k:6} : p >= 90 ? {n:"Con apoyo",k:4} : {n:"Con dificultad",k:1}; }
+function catComp(s){ return s >= 3.5 ? {n:"Logrado",k:6} : s >= 2 ? {n:"Medianamente logrado",k:3} : {n:"Por lograr",k:1}; }
+const Q4 = {c:{n:"Completa",v:1}, p:{n:"Parcial",v:.5}, i:{n:"Incorrecta",v:0}};
+
+/* ---------- Tokenización de lecturas ---------- */
+const WORD_RE = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/;
+const TOK = {};
+TEXTOS.forEach(t => {
+  let idx = 0; const blocks = [];
+  const push = (kind, str) => blocks.push({kind, ws: str.split(/\s+/).filter(Boolean).map(w => ({w, i: WORD_RE.test(w) ? idx++ : null}))});
+  push("title", t.titulo);
+  t.parrafos.forEach(p => {
+    if (p.startsWith("## ")) push("hd", p.slice(3));
+    else if (p.startsWith("• ")) push("li", p.slice(2));
+    else push("p", p);
+  });
+  TOK[t.id] = {blocks, total: idx};
+});
+const textoById = id => TEXTOS.find(t => t.id === id);
+
+/* ---------- Estado ---------- */
+const state = {
+  view:"curso", curso:"2A", est:[], tomas:[], umb:{...DEF_UMB},
+  db:null, dbStatus:"cargando", fichaId:null, textoVer:null, confirmDel:null, ev:null,
+  fs: (() => { try { return +localStorage.getItem("fl-fs") || 28; } catch { return 28; } })()
+};
+try { const c = localStorage.getItem("fl-curso"); if (CURSOS.some(x => x.id === c)) state.curso = c; } catch {}
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const nombre = e => e ? `${e.nombres} ${e.apellidos}` : "";
+const estById = id => state.est.find(e => e.id === id);
+const estDeCurso = c => state.est.filter(e => e.curso === c).sort((a,b) => a.n - b.n);
+const tomasDe = id => state.tomas.filter(t => t.est === id).sort((a,b) => a.toma - b.toma || (a.fecha||"").localeCompare(b.fecha||""));
+const ultimaToma = id => { const t = tomasDe(id); return t[t.length-1]; };
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const fmtFecha = f => f ? f.split("-").reverse().join("/") : "";
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 3200);
+}
+
+/* ---------- Render ---------- */
+const TABS = [["curso","Curso"],["evaluar","Evaluar"],["textos","Lecturas"],["ajustes","Ajustes"]];
+function renderTabs(){
+  $("#tabs").innerHTML = TABS.map(([v,l]) =>
+    `<button data-act="tab" data-v="${v}" ${state.view===v || (v==="curso" && state.view==="ficha") ? 'aria-current="page"' : ""}>${l}</button>`).join("");
+}
+function render(){
+  renderTabs();
+  const app = $("#app");
+  let h = "";
+  if (state.dbStatus === "sin-db") h += `<div class="banner warn">Esta vista no está conectada a la base de datos, así que los resultados no se guardarán. Abre la herramienta desde su enlace en claude.ai con tu cuenta.</div>`;
+  else if (state.dbStatus === "lento") h += `<div class="banner warn">No se pudo conectar todavía con la base de datos. Revisa tu conexión a internet; los datos aparecerán cuando se conecte.</div>`;
+  if (state.view === "curso") h += viewCurso();
+  else if (state.view === "ficha") h += viewFicha();
+  else if (state.view === "evaluar") h += viewEvaluar();
+  else if (state.view === "textos") h += viewTextos();
+  else if (state.view === "ajustes") h += viewAjustes();
+  app.innerHTML = h;
+  if (state.view === "evaluar" && state.ev?.step === 2) paintReading();
+}
+// Re-render from data updates without disrupting a reading in progress or a field being typed in.
+function refresh(){
+  if (state.view === "evaluar" && state.ev && state.ev.step !== 1 && state.ev.step !== 5) return;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  render();
+}
+
+/* Curso */
+function viewCurso(){
+  const lista = estDeCurso(state.curso);
+  const sw = `<div class="course-switch">${CURSOS.map(c => `<button data-act="curso" data-v="${c.id}" aria-pressed="${state.curso===c.id}">${c.nombre}</button>`).join("")}</div>`;
+  let h = `<div class="sec-title"><h2>${esc(CURSOS.find(c=>c.id===state.curso).nombre)}</h2>${sw}</div>`;
+  if (state.dbStatus === "cargando" && !state.est.length) return h + `<div class="panel empty-state muted">Cargando la nómina del curso…</div>`;
+  if (!lista.length) return h + `<div class="panel empty-state"><h2>Este curso aún no tiene estudiantes</h2><p class="muted">Agrega estudiantes desde la pestaña Ajustes. Después aparecerán aquí con sus tomas.</p><button class="btn primary" data-act="tab" data-v="ajustes">Ir a Ajustes</button></div>`;
+
+  const ult = lista.map(e => ultimaToma(e.id)).filter(Boolean);
+  const avg = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
+  const pAvg = avg(ult.map(t => t.pcpm));
+  const cAvg = avg(ult.map(t => t.comp));
+  const eAvg = avg(ult.map(t => t.expresion));
+  h += `<div class="kpis">
+    <div class="kpi"><div class="v num">${ult.length}<span class="muted" style="font-size:16px"> / ${lista.length}</span></div><div class="l">Estudiantes con al menos una toma</div></div>
+    <div class="kpi"><div class="v num">${pAvg==null?"–":Math.round(pAvg)}</div><div class="l">Promedio de palabras por minuto (última toma)</div></div>
+    <div class="kpi"><div class="v num">${eAvg==null?"–":EXPR[Math.round(eAvg)-1].n}</div><div class="l">Calidad lectora promedio (última toma)</div></div>
+    <div class="kpi"><div class="v num">${cAvg==null?"–":Math.round(cAvg/4*100)+"%"}</div><div class="l">Comprensión promedio (última toma)</div></div>
+  </div>`;
+
+  // distribución
+  const cnt = {}; ult.forEach(t => { const c = catVel(t.pcpm); cnt[c.k] = (cnt[c.k]||0)+1; });
+  const sinT = lista.length - ult.length;
+  h += `<div class="dist"><div class="eyebrow" style="margin-bottom:6px">Velocidad lectora del curso · última toma de cada estudiante</div><div class="bar">${
+    [...VEL_CATS].reverse().map(c => cnt[c.k] ? `<div class="k${c.k}" style="flex:${cnt[c.k]};background:var(--cc)" title="${c.n}: ${cnt[c.k]}"></div>` : "").join("")
+  }${sinT ? `<div style="flex:${sinT}" title="Sin tomas: ${sinT}"></div>` : ""}</div><div class="legend">${
+    [...VEL_CATS].reverse().map(c => `<span class="chip k${c.k}">${c.n} · ${cnt[c.k]||0}</span>`).join("")
+  }<span class="chip k0">Sin tomas · ${sinT}</span></div></div>`;
+
+  // tabla
+  const maxT = Math.max(8, ...state.tomas.filter(t => t.curso === state.curso).map(t => t.toma));
+  const cols = Array.from({length:maxT}, (_,i) => i+1);
+  h += `<div class="scroll"><table class="grid"><thead><tr><th>N°</th><th>Estudiante</th>${cols.map(c=>`<th style="text-align:center">T${c}</th>`).join("")}<th>Calidad</th><th>Comprensión</th><th></th></tr></thead><tbody>`;
+  lista.forEach(e => {
+    const ts = tomasDe(e.id); const byT = {}; ts.forEach(t => byT[t.toma] = t);
+    const u = ts[ts.length-1];
+    h += `<tr><td class="n num">${e.n}</td><td class="name"><button data-act="ficha" data-id="${e.id}">${esc(nombre(e))}</button></td>${
+      cols.map(c => { const t = byT[c]; return `<td class="cell">${t ? `<span class="pc num k${catVel(t.pcpm).k}" title="T${c} · ${catVel(t.pcpm).n} · ${esc(textoById(t.texto)?.titulo||"")}">${t.pcpm}</span>` : `<span class="pc empty">·</span>`}</td>`; }).join("")
+    }<td>${u ? `<span class="chip k${EXPR[u.expresion-1].k}">${EXPR[u.expresion-1].n}</span>` : ""}</td><td>${u ? `<span class="chip k${catComp(u.comp).k}">${fmtComp(u.comp)}/4</span>` : ""}</td>
+    <td><button class="btn sm" data-act="evaluar-est" data-id="${e.id}">Evaluar</button></td></tr>`;
+  });
+  h += `</tbody></table></div><p class="muted" style="font-size:13px;margin-top:8px">Cada celda T1, T2… muestra las palabras correctas por minuto de esa toma, con el color de su categoría de velocidad. Toca un nombre para ver la ficha del estudiante.</p>`;
+  h += criteriosHTML();
+  return h;
+}
+const fmtComp = c => Number.isInteger(c) ? c : c.toFixed(1).replace(".",",");
+
+function criteriosHTML(){
+  const u = state.umb;
+  return `<div class="criteria">
+  <div class="panel"><h3>Velocidad</h3><div class="muted">Palabras correctas por minuto (PCPM) = (palabras leídas − errores) ÷ minutos leídos. La lectura dura 1 minuto.</div>
+    <ul>${[["Muy rápida",`${u.muyRapida} o más`],["Rápida",`${u.rapida} – ${u.muyRapida-1}`],["Media alta",`${u.mediaAlta} – ${u.rapida-1}`],["Media baja",`${u.mediaBaja} – ${u.mediaAlta-1}`],["Lenta",`${u.lenta} – ${u.mediaBaja-1}`],["Muy lenta",`${u.lenta-1} o menos`]]
+      .map(([n,r],i)=>`<li><span class="chip k${6-i}">${n}</span> <span class="num">${r}</span></li>`).join("")}</ul></div>
+  <div class="panel"><h3>Calidad lectora</h3><div class="muted">Corresponde a la precisión y la expresión que evalúa Impulso Lector.</div>
+    <ul><li><b>Precisión:</b> <span class="chip k6">95% o más</span> <span class="chip k4">90–94%</span> <span class="chip k1">menos de 90%</span></li>
+    ${EXPR.map(x=>`<li><span class="chip k${x.k}">${x.v}. ${x.n}</span></li>`).join("")}</ul></div>
+  <div class="panel"><h3>Comprensión</h3><div class="muted">Hay 4 preguntas por lectura, organizadas según los ejes de Impulso Lector.</div>
+    <ul><li><span class="eje">Localizar</span> 1 pregunta A/B/C</li><li><span class="eje">Interpretar y relacionar</span> 2 preguntas A/B/C</li><li><span class="eje">Reflexionar</span> 1 abierta (completa 1, parcial 0,5)</li>
+    <li><span class="chip k6">Logrado 3,5–4</span> <span class="chip k3">Medianamente 2–3</span> <span class="chip k1">Por lograr 0–1,5</span></li></ul></div>
+  </div>`;
+}
+
+/* Ficha */
+function viewFicha(){
+  const e = estById(state.fichaId);
+  if (!e) return `<div class="panel empty-state">No se encontró al estudiante. <button class="btn" data-act="tab" data-v="curso">Volver al curso</button></div>`;
+  const ts = tomasDe(e.id);
+  let h = `<div class="sec-title"><div><div class="eyebrow">${esc(CURSOS.find(c=>c.id===e.curso)?.nombre)} · N° ${e.n}</div><h2>${esc(nombre(e))}</h2></div>
+    <div class="row"><button class="btn" data-act="tab" data-v="curso">← Volver al curso</button><button class="btn primary" data-act="evaluar-est" data-id="${e.id}">Nueva toma</button></div></div>`;
+  if (!ts.length) return h + `<div class="panel empty-state"><h2>Sin tomas todavía</h2><p class="muted">Cuando registres la primera evaluación, aquí verás su evolución.</p></div>`;
+  h += `<div class="panel" style="margin-bottom:16px"><div class="eyebrow">Palabras correctas por minuto en cada toma</div>${chartSVG(ts)}</div>`;
+  h += `<div class="scroll"><table class="grid"><thead><tr><th>Toma</th><th>Fecha</th><th>Lectura</th><th>PCPM</th><th>Velocidad</th><th>Precisión</th><th>Calidad</th><th>Comprensión</th><th>Observaciones</th><th></th></tr></thead><tbody>`;
+  ts.forEach(t => {
+    const v = catVel(t.pcpm), p = catPrec(t.precision), c = catComp(t.comp), x = EXPR[t.expresion-1];
+    h += `<tr><td class="num"><b>T${t.toma}</b></td><td class="num">${fmtFecha(t.fecha)}</td><td>${esc(textoById(t.texto)?.titulo||t.texto)}</td>
+    <td class="num"><b>${t.pcpm}</b></td><td><span class="chip k${v.k}">${v.n}</span></td>
+    <td><span class="chip k${p.k}">${Math.round(t.precision)}%</span></td><td><span class="chip k${x.k}">${x.n}</span></td>
+    <td><span class="chip k${c.k}">${fmtComp(t.comp)}/4 · ${c.n}</span></td><td style="min-width:160px">${esc(t.obs||"")}</td>
+    <td>${state.confirmDel===t.id ? `<span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm danger" data-act="del-ok" data-id="${t.id}">Eliminar</button><button class="btn sm" data-act="del-no">Cancelar</button></span>` : `<button class="btn sm" data-act="del" data-id="${t.id}" aria-label="Eliminar toma T${t.toma}">Eliminar</button>`}</td></tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+function chartSVG(ts){
+  const W=760, H=260, L=44, R=16, T=14, B=30;
+  const maxT = Math.max(8, ...ts.map(t=>t.toma));
+  const maxY = Math.max(120, Math.ceil((Math.max(...ts.map(t=>t.pcpm))+10)/20)*20);
+  const x = i => L + (i-1)*(W-L-R)/(maxT-1);
+  const y = v => T + (H-T-B)*(1 - v/maxY);
+  const u = state.umb;
+  const bands = [[u.muyRapida,maxY,6],[u.rapida,u.muyRapida,5],[u.mediaAlta,u.rapida,4],[u.mediaBaja,u.mediaAlta,3],[u.lenta,u.mediaBaja,2],[0,u.lenta,1]];
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de palabras por minuto">`;
+  bands.forEach(([a,b,k]) => s += `<rect x="${L}" y="${y(b)}" width="${W-L-R}" height="${y(a)-y(b)}" fill="var(--c${k})" fill-opacity=".12"/>`);
+  for (let v=0; v<=maxY; v+=20) s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for (let i=1;i<=maxT;i++) s += `<text x="${x(i)}" y="${H-8}" text-anchor="middle">T${i}</text>`;
+  const pts = ts.map(t => [x(t.toma), y(t.pcpm), t]);
+  if (pts.length > 1) s += `<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach(([px,py,t]) => s += `<g class="pt"><circle cx="${px}" cy="${py}" r="5.5" fill="var(--c${catVel(t.pcpm).k})" stroke="var(--surface)" stroke-width="2"/><text x="${px}" y="${py-11}" text-anchor="middle">${t.pcpm}</text></g>`);
+  return s + `</svg>`;
+}
+
+/* Lecturas */
+function readingHTML(t, interactive){
+  const tk = TOK[t.id];
+  const word = o => o.i === null ? esc(o.w) : `<span class="w" data-i="${o.i}">${esc(o.w)}</span>`;
+  return tk.blocks.map(b => {
+    const inner = b.ws.map(interactive ? word : o => esc(o.w)).join(" ");
+    if (b.kind === "title") return `<h3>${inner}</h3>`;
+    if (b.kind === "hd") return `<p class="hd">${inner}</p>`;
+    if (b.kind === "li") return `<p class="li">• ${inner}</p>`;
+    return `<p>${inner}</p>`;
+  }).join("");
+}
+const recuadroHTML = t => t.recuadro ? `<div class="recuadro"><b>${esc(t.recuadro.titulo)}</b>${t.recuadro.lineas.map(l=>`<div>${esc(l)}</div>`).join("")}</div>` : "";
+const fsCtl = () => `<span class="fs"><button class="btn sm" data-act="fs" data-d="-2" aria-label="Letra más pequeña">A−</button><button class="btn sm" data-act="fs" data-d="2" aria-label="Letra más grande">A+</button></span>`;
+
+function viewTextos(){
+  if (state.textoVer){
+    const t = textoById(state.textoVer);
+    return `<div class="sec-title"><div><div class="eyebrow">${t.tipo} · ${t.genero} · Nivel ${t.nivel} · ${TOK[t.id].total} palabras</div><h2>${esc(t.titulo)}</h2></div>
+      <div class="row">${fsCtl()}<button class="btn" data-act="texto-cerrar">← Todas las lecturas</button></div></div>
+      <div class="split"><div><div class="reading" style="--fs:${state.fs}px">${readingHTML(t,false)}${recuadroHTML(t)}</div></div>
+      <div class="panel">${preguntasRef(t)}</div></div>`;
+  }
+  return `<div class="sec-title"><h2>Lecturas</h2><span class="muted">Ocho textos originales, escritos a imitación del cuadernillo prototipo de Impulso Lector</span></div>
+  <div class="texts">${TEXTOS.map((t,i) => `<button class="tcard" data-act="texto-ver" data-id="${t.id}"><span class="eyebrow">Lectura ${i+1} · ${t.nivel}</span><span class="t">${esc(t.titulo)}</span><span class="meta">${t.tipo} · ${t.genero} · ${TOK[t.id].total} palabras</span></button>`).join("")}</div>
+  <p class="muted" style="margin-top:14px;font-size:13.5px">Hay 4 lecturas literarias (cuentos y una fábula) y 4 no literarias (informativas y un instructivo con recuadro de datos), como en el cuadernillo. Se ordenan de menor a mayor extensión y complejidad. El conteo de palabras incluye el título; los recuadros no se leen en voz alta.</p>`;
+}
+function preguntasRef(t){
+  return `<div class="eyebrow" style="margin-bottom:4px">Preguntas y claves</div>` + t.preguntas.map((p,i) => `<div class="q"><span class="eje">${p.eje}</span><div class="qt">${i+1}. ${esc(p.q)}</div>${
+    p.abierta ? `<div class="muted" style="font-size:13.5px">${esc(p.guia)}</div>` :
+    p.ops.map((o,j) => `<div style="font-size:14.5px;${j===p.ok?"font-weight:700":""}">${"ABC"[j]}) ${esc(o)} ${j===p.ok?'<span class="key">✓ clave</span>':""}</div>`).join("")}</div>`).join("");
+}
+
+/* Ajustes */
+function viewAjustes(){
+  const u = state.umb;
+  const f = (k,l) => `<label class="f">${l}<input id="u-${k}" type="number" min="0" max="250" value="${u[k]}" style="width:110px"></label>`;
+  return `<div class="sec-title"><h2>Ajustes</h2></div>
+  <div class="split"><div style="display:flex;flex-direction:column;gap:16px">
+  <div class="panel"><h3 style="margin-bottom:4px">Umbrales de velocidad (PCPM mínimo de cada categoría)</h3>
+   <p class="muted" style="margin-top:0;font-size:13.5px">Son valores referenciales para 2° básico. Ajústalos si tu establecimiento usa otra tabla. El cambio se aplica a todas las tomas.</p>
+   <div class="row">${f("muyRapida","Muy rápida")}${f("rapida","Rápida")}${f("mediaAlta","Media alta")}${f("mediaBaja","Media baja")}${f("lenta","Lenta")}</div>
+   <div class="row" style="margin-top:12px"><button class="btn primary" data-act="umb-save">Guardar umbrales</button><button class="btn" data-act="umb-reset">Restablecer valores</button></div></div>
+  <div class="panel"><h3 style="margin-bottom:10px">Agregar estudiante</h3>
+   <div class="row"><label class="f">Curso<select id="ae-curso">${CURSOS.map(c=>`<option value="${c.id}" ${c.id===state.curso?"selected":""}>${c.nombre}</option>`).join("")}</select></label>
+   <label class="f">N° lista<input id="ae-n" type="number" min="1" max="60" style="width:80px"></label>
+   <label class="f" style="flex:1 1 160px">Nombres<input id="ae-nom"></label>
+   <label class="f" style="flex:1 1 160px">Apellidos<input id="ae-ape"></label>
+   <button class="btn primary" data-act="add-est">Agregar</button></div></div>
+  </div>
+  <div class="panel"><h3 style="margin-bottom:6px">Exportar resultados</h3><p class="muted" style="margin-top:0;font-size:13.5px">Descarga todas las tomas de los tres cursos en un archivo CSV que se abre en Excel o en Google Sheets.</p>
+   <button class="btn" data-act="csv">Descargar CSV</button>
+   <h3 style="margin:18px 0 6px">Sobre los datos</h3><p class="muted" style="margin:0;font-size:13.5px">Las tomas se guardan en la base de datos de esta herramienta y las ven todas las personas con acceso a ella. La nómina contiene solo el número de lista y el nombre; no se guarda el RUN.</p></div>
+  </div>`;
+}
+
+/* ---------- Evaluación ---------- */
+const DUR = 60; // duración máxima de la lectura en voz alta, en segundos
+const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const STEPS = ["Preparar",`Lectura (${DUR/60} min)`,"Calidad lectora","Comprensión","Resumen"];
+function newEv(estId){
+  const est = estId || "";
+  return {step:1, est, toma: est ? nextToma(est) : 1, fecha:hoy(), texto:null,
+    err:new Set(), ultima:null, seg:DUR, phase:"idle", start:0, expr:null, resp:[null,null,null], q4:null, obs:"", saved:false};
+}
+const nextToma = id => { const ts = tomasDe(id); return ts.length ? Math.max(...ts.map(t=>t.toma)) + 1 : 1; };
+function calc(ev){
+  const leidas = ev.ultima == null ? 0 : ev.ultima + 1;
+  const errores = [...ev.err].filter(i => ev.ultima == null || i <= ev.ultima).length;
+  const correctas = Math.max(0, leidas - errores);
+  const pcpm = ev.seg > 0 ? Math.round(correctas * 60 / ev.seg) : 0;
+  const precision = leidas ? correctas / leidas * 100 : 0;
+  const t = textoById(ev.texto);
+  let comp = 0;
+  if (t) { ev.resp.forEach((r,i) => { if (r === t.preguntas[i].ok) comp++; }); if (ev.q4) comp += Q4[ev.q4].v; }
+  return {leidas, errores, correctas, pcpm, precision, comp};
+}
+function viewEvaluar(){
+  if (!state.ev) state.ev = newEv("");
+  const ev = state.ev;
+  let h = `<div class="stepper">${STEPS.map((s,i)=>`<div class="${i+1===ev.step?"on":i+1<ev.step?"done":""}">${i+1}. ${s}</div>`).join("")}</div>`;
+  if (ev.step === 1) h += evStep1(ev);
+  if (ev.step === 2) h += evStep2(ev);
+  if (ev.step === 3) h += evStep3(ev);
+  if (ev.step === 4) h += evStep4(ev);
+  if (ev.step === 5) h += evStep5(ev);
+  return h;
+}
+function evStep1(ev){
+  const lista = estDeCurso(state.curso);
+  const usados = {}; if (ev.est) tomasDe(ev.est).forEach(t => usados[t.texto] = t.toma);
+  return `<div class="panel" style="margin-bottom:16px"><div class="row">
+    <label class="f">Curso<select id="ev-curso" data-act-change="ev-curso">${CURSOS.map(c=>`<option value="${c.id}" ${c.id===state.curso?"selected":""}>${c.nombre}</option>`).join("")}</select></label>
+    <label class="f" style="flex:1 1 260px">Estudiante<select id="ev-est" data-act-change="ev-est"><option value="">Elige un estudiante…</option>${lista.map(e=>{const n=tomasDe(e.id).length;return `<option value="${e.id}" ${e.id===ev.est?"selected":""}>${e.n}. ${esc(nombre(e))}${n?` · ${n} toma${n>1?"s":""}`:""}</option>`}).join("")}</select></label>
+    <label class="f">N° de toma<input id="ev-toma" type="number" min="1" max="40" value="${ev.toma}" style="width:90px" data-act-change="ev-toma"></label>
+    <label class="f">Fecha<input id="ev-fecha" type="date" value="${ev.fecha}" data-act-change="ev-fecha"></label>
+  </div></div>
+  <div class="sec-title"><h2 style="font-size:18px">Elige la lectura</h2>${ev.est?`<span class="muted" style="font-size:13px">Las lecturas que el estudiante ya leyó aparecen marcadas</span>`:""}</div>
+  <div class="texts">${TEXTOS.map((t,i)=>`<button class="tcard" data-act="ev-texto" data-id="${t.id}" aria-pressed="${ev.texto===t.id}">
+    <span class="eyebrow">Lectura ${i+1} · ${t.nivel}</span><span class="t">${esc(t.titulo)}</span>
+    <span class="meta">${t.tipo} · ${t.genero} · ${TOK[t.id].total} palabras</span>${usados[t.id]?`<span class="used">Ya la leyó en T${usados[t.id]}</span>`:""}</button>`).join("")}</div>
+  <div class="actions"><span></span><button class="btn primary big" data-act="ev-next" ${ev.est&&ev.texto?"":"disabled"}>Comenzar lectura →</button></div>`;
+}
+function evStep2(ev){
+  const t = textoById(ev.texto), e = estById(ev.est);
+  return `<div class="reader-head"><div><div class="eyebrow">${esc(nombre(e))} · T${ev.toma}</div><h2>${esc(t.titulo)}</h2></div>
+    <div class="row" style="align-items:center"><div id="timer" class="timer">${mmss(DUR)}</div>
+    <span id="tctl" class="row"></span>${fsCtl()}</div></div>
+    <div id="hint" class="hint"></div>
+    <div class="reading" id="reading" style="--fs:${state.fs}px">${readingHTML(t,true)}</div>
+    <div class="actions"><div class="counters" id="counters"></div>
+    <div class="row"><button class="btn" data-act="ev-back">← Atrás</button><button class="btn primary big" id="ev-next2" data-act="ev-next">Siguiente: calidad →</button></div></div>`;
+}
+let timerInt = null, audioCtx = null;
+function beep(){
+  try { audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(.2, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime+.6); o.start(); o.stop(audioCtx.currentTime+.6);
+  } catch {}
+}
+function paintReading(){
+  const ev = state.ev; if (!ev || ev.step !== 2) return;
+  const total = TOK[ev.texto].total;
+  document.querySelectorAll("#reading .w").forEach(s => {
+    const i = +s.dataset.i;
+    s.classList.toggle("err", ev.err.has(i) && (ev.ultima == null || i <= ev.ultima));
+    s.classList.toggle("last", i === ev.ultima);
+    s.classList.toggle("after", ev.ultima != null && i > ev.ultima);
+  });
+  $("#reading").classList.toggle("locked", ev.phase === "idle");
+  const tm = $("#timer");
+  const el = ev.phase === "running" ? (Date.now()-ev.start)/1000 : 0;
+  if (ev.phase === "idle") { tm.textContent = mmss(DUR); tm.className = "timer"; }
+  else if (ev.phase === "running") { tm.textContent = mmss(Math.max(0, Math.ceil(DUR-el))); tm.className = "timer run"; }
+  else { tm.textContent = `${Math.round(ev.seg)} s`; tm.className = "timer end"; }
+  const hint = $("#hint");
+  const msg = {
+    idle:["","Presiona «Iniciar» cuando el estudiante comience a leer el título. Mientras lee, toca cada palabra mal leída u omitida para marcarla como error."],
+    running:["",`Escuchando… Toca las palabras con error. Si el estudiante termina antes del minuto, presiona «Terminó el texto».`],
+    ultima:["alert","¡Tiempo! Toca la última palabra que leyó el estudiante."],
+    listo:["","Listo. Puedes corregir errores tocando las palabras o cambiar la última palabra. Antes de la comprensión, deja que el estudiante termine de leer el texto completo."]}[ev.phase];
+  hint.className = "hint " + msg[0]; hint.textContent = msg[1];
+  const ctl = {
+    idle:`<button class="btn primary big" data-act="rd-start">Iniciar 1 minuto</button>`,
+    running:`<button class="btn" data-act="rd-fin">Terminó el texto</button><button class="btn" data-act="rd-reset">Reiniciar</button>`,
+    ultima:`<button class="btn" data-act="rd-reset">Reiniciar</button>`,
+    listo:`<button class="btn" data-act="rd-ultima">Cambiar última palabra</button><button class="btn" data-act="rd-reset">Reiniciar</button>`}[ev.phase];
+  if ($("#tctl").dataset.p !== ev.phase) { $("#tctl").innerHTML = ctl; $("#tctl").dataset.p = ev.phase; }
+  const c = calc(ev);
+  const errNow = ev.ultima == null ? ev.err.size : c.errores;
+  $("#counters").innerHTML = `<div><b class="num">${ev.ultima==null?"–":c.leidas}</b>palabras leídas</div><div><b class="num">${errNow}</b>errores</div>
+    <div><b class="num">${ev.phase==="listo"?c.pcpm:"–"}</b>PCPM</div>${ev.phase==="listo"?`<div><span class="chip k${catVel(c.pcpm).k}">${catVel(c.pcpm).n}</span></div>`:""}<div class="muted" style="align-self:end">de ${total} palabras</div>`;
+  $("#ev-next2").disabled = ev.phase !== "listo";
+}
+function tick(){
+  const ev = state.ev;
+  if (!ev || ev.phase !== "running") { clearInterval(timerInt); timerInt = null; return; }
+  if ((Date.now()-ev.start)/1000 >= DUR) { ev.phase = "ultima"; ev.seg = DUR; clearInterval(timerInt); timerInt = null; beep(); }
+  paintReading();
+}
+function evStep3(ev){
+  const c = calc(ev), p = catPrec(c.precision);
+  return `<div class="results" style="margin-bottom:18px">
+    ${resCard(c.pcpm,"palabras correctas por minuto",catVel(c.pcpm))}
+    ${resCard(Math.round(c.precision)+"%","precisión ("+c.correctas+" de "+c.leidas+" correctas)",p)}
+    ${resCard(c.errores,"errores en "+Math.round(ev.seg)+" s",{k:0,n:""})}
+    ${resCard(c.leidas,"palabras leídas",{k:0,n:""})}</div>
+  <div class="panel"><h3 style="margin-bottom:4px">¿Cómo leyó? Expresión y prosodia</h3><p class="muted" style="margin-top:0;font-size:13.5px">Elige la descripción que mejor representa la lectura que escuchaste.</p>
+  <div class="expr">${EXPR.map(x=>`<button class="opt" data-act="ev-expr" data-v="${x.v}" aria-pressed="${ev.expr===x.v}"><b>${x.v}. ${x.n}</b><span>${x.d}</span></button>`).join("")}</div>
+  <label class="f" style="margin-top:14px">Observaciones (opcional)<textarea id="ev-obs" placeholder="Ej.: confunde b/d, no respeta puntos, se autocorrige…">${esc(ev.obs)}</textarea></label></div>
+  <div class="actions"><button class="btn" data-act="ev-back">← Volver a la lectura</button><button class="btn primary big" data-act="ev-next" ${ev.expr?"":"disabled"}>Siguiente: comprensión →</button></div>`;
+}
+const resCard = (v,l,c) => `<div class="res k${c.k}"><div class="v num">${v}</div><div class="l">${l}</div>${c.n?`<div style="margin-top:6px"><span class="chip k${c.k}">${c.n}</span></div>`:""}</div>`;
+function evStep4(ev){
+  const t = textoById(ev.texto);
+  return `<div class="hint">El estudiante termina de leer el texto completo. Luego lee cada pregunta (o tú se la lees) y marcas la alternativa que eligió. La clave aparece en verde solo para ti.</div>
+  <details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700">Mostrar el texto completo</summary><div class="row" style="margin:10px 0">${fsCtl()}</div>
+  <div class="reading" style="--fs:${state.fs}px">${readingHTML(t,false)}${recuadroHTML(t)}</div></details>
+  <div class="panel">${t.preguntas.map((p,i)=>`<div class="q"><span class="eje">${p.eje}</span><div class="qt">${i+1}. ${esc(p.q)}</div>${
+    p.abierta ? `<div class="muted" style="font-size:13.5px;margin-bottom:8px">${esc(p.guia)}</div><div class="opts">${Object.entries(Q4).map(([k,o])=>`<button class="opt" data-act="ev-q4" data-v="${k}" aria-pressed="${ev.q4===k}"><span class="lt">${o.v===.5?"½":o.v}</span>${o.n}</button>`).join("")}</div>`
+    : `<div class="opts">${p.ops.map((o,j)=>`<button class="opt ${j===p.ok?"ok":""}" data-act="ev-resp" data-q="${i}" data-v="${j}" aria-pressed="${ev.resp[i]===j}"><span class="lt">${"ABC"[j]}</span><span>${esc(o)}</span></button>`).join("")}</div>`}</div>`).join("")}</div>
+  <div class="actions"><button class="btn" data-act="ev-back">← Atrás</button><button class="btn primary big" data-act="ev-next" ${ev.resp.every(r=>r!==null)&&ev.q4?"":"disabled"}>Ver resumen →</button></div>`;
+}
+function evStep5(ev){
+  const c = calc(ev), e = estById(ev.est), t = textoById(ev.texto), x = EXPR[ev.expr-1];
+  let h = `<div class="sec-title"><div><div class="eyebrow">T${ev.toma} · ${fmtFecha(ev.fecha)} · ${esc(t.titulo)}</div><h2>${esc(nombre(e))}</h2></div></div>
+  <div class="results">${resCard(c.pcpm,"Velocidad · palabras correctas por minuto",catVel(c.pcpm))}
+  ${resCard(Math.round(c.precision)+"%","Precisión",catPrec(c.precision))}
+  ${resCard(x.v+"/5","Calidad · expresión",{k:x.k,n:x.n})}
+  ${resCard(fmtComp(c.comp)+"/4","Comprensión",catComp(c.comp))}</div>
+  <div class="panel" style="margin-top:14px;font-size:14px">${t.preguntas.map((p,i)=>{
+    const ok = p.abierta ? null : ev.resp[i]===p.ok;
+    return `<div style="display:flex;gap:10px;align-items:center;padding:4px 0"><span class="eje">${p.eje}</span><span style="flex:1;min-width:0">${i+1}. ${esc(p.q)}</span><b>${p.abierta?Q4[ev.q4].n:ok?"Correcta":"Incorrecta"}</b></div>`}).join("")}</div>`;
+  if (!ev.saved) h += `<div class="actions"><button class="btn" data-act="ev-back">← Atrás</button><button class="btn primary big" data-act="ev-save" ${state.db?"":"disabled"}>Guardar toma</button></div>`;
+  else {
+    const lista = estDeCurso(e.curso); const sig = lista[lista.findIndex(s=>s.id===e.id)+1];
+    h += `<div class="banner" style="margin-top:16px;border-color:var(--c5)"><b>Toma guardada.</b> Ya aparece en la tabla del curso y en la ficha del estudiante.</div>
+    <div class="actions"><button class="btn" data-act="ficha" data-id="${e.id}">Ver ficha de ${esc(e.nombres.split(" ")[0])}</button>
+    ${sig?`<button class="btn primary big" data-act="evaluar-est" data-id="${sig.id}">Evaluar al siguiente: ${esc(nombre(sig))} →</button>`:`<button class="btn primary" data-act="tab" data-v="curso">Volver al curso</button>`}</div>`;
+  }
+  return h;
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click", async ev0 => {
+  const w = ev0.target.closest("#reading .w");
+  if (w && state.ev?.step === 2) {
+    const ev = state.ev, i = +w.dataset.i;
+    if (ev.phase === "ultima") { ev.ultima = i; ev.phase = "listo"; }
+    else if (ev.phase === "running" || ev.phase === "listo") {
+      if (ev.phase === "listo" && i > ev.ultima) return;
+      ev.err.has(i) ? ev.err.delete(i) : ev.err.add(i);
+    }
+    paintReading(); return;
+  }
+  const b = ev0.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, ev = state.ev;
+  switch (a) {
+    case "tab":
+      if (state.view === "evaluar" && ev?.phase === "running") { clearInterval(timerInt); timerInt = null; ev.phase = "idle"; }
+      state.view = b.dataset.v; state.confirmDel = null; if (b.dataset.v === "textos") state.textoVer = null;
+      if (b.dataset.v === "evaluar" && ev?.saved) state.ev = null;
+      render(); scrollTo(0,0); break;
+    case "curso": state.curso = b.dataset.v; try{localStorage.setItem("fl-curso",state.curso)}catch{} render(); break;
+    case "ficha": state.fichaId = b.dataset.id; state.view = "ficha"; state.confirmDel = null; render(); scrollTo(0,0); break;
+    case "evaluar-est": {
+      const e = estById(b.dataset.id); if (e) state.curso = e.curso;
+      state.ev = newEv(b.dataset.id); state.view = "evaluar"; render(); scrollTo(0,0); break; }
+    case "texto-ver": state.textoVer = b.dataset.id; render(); scrollTo(0,0); break;
+    case "texto-cerrar": state.textoVer = null; render(); break;
+    case "fs":
+      state.fs = Math.min(48, Math.max(18, state.fs + +b.dataset.d)); try{localStorage.setItem("fl-fs",state.fs)}catch{}
+      document.querySelectorAll(".reading").forEach(r => r.style.setProperty("--fs", state.fs+"px")); break;
+    case "del": state.confirmDel = b.dataset.id; render(); break;
+    case "del-no": state.confirmDel = null; render(); break;
+    case "del-ok":
+      try { await state.db.doc("tomas/"+b.dataset.id).delete(); toast("Toma eliminada"); }
+      catch (e) { toast("No se pudo eliminar la toma. Revisa tu conexión e intenta de nuevo."); }
+      state.confirmDel = null; render(); break;
+    case "ev-texto": ev.texto = b.dataset.id; render(); break;
+    case "ev-next":
+      if (ev.step === 3) ev.obs = $("#ev-obs")?.value || "";
+      ev.step++; render(); scrollTo(0,0); break;
+    case "ev-back":
+      if (ev.step === 3) ev.obs = $("#ev-obs")?.value || "";
+      if (ev.step === 2) { clearInterval(timerInt); timerInt = null; if (ev.phase === "running") ev.phase = "idle"; }
+      ev.step--; render(); scrollTo(0,0); break;
+    case "rd-start": ev.err.clear(); ev.ultima = null; ev.phase = "running"; ev.start = Date.now(); ev.seg = DUR;
+      try { audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); } catch {}
+      clearInterval(timerInt); timerInt = setInterval(tick, 250); paintReading(); break;
+    case "rd-fin": ev.seg = Math.max(1, Math.round((Date.now()-ev.start)/100)/10); ev.ultima = TOK[ev.texto].total - 1; ev.phase = "listo";
+      clearInterval(timerInt); timerInt = null; paintReading(); break;
+    case "rd-reset": clearInterval(timerInt); timerInt = null; ev.err.clear(); ev.ultima = null; ev.phase = "idle"; paintReading(); break;
+    case "rd-ultima": ev.phase = "ultima"; paintReading(); break;
+    case "ev-expr": ev.obs = $("#ev-obs")?.value || ev.obs; ev.expr = +b.dataset.v; render(); break;
+    case "ev-resp": ev.resp[+b.dataset.q] = +b.dataset.v; render(); break;
+    case "ev-q4": ev.q4 = b.dataset.v; render(); break;
+    case "ev-save": await guardarToma(b); break;
+    case "umb-save": await guardarUmbrales(); break;
+    case "umb-reset": state.umb = {...DEF_UMB}; render(); toast("Valores restablecidos. Presiona «Guardar umbrales» para aplicarlos a todos."); break;
+    case "add-est": await agregarEstudiante(); break;
+    case "csv": await exportarCSV(); break;
+  }
+});
+document.addEventListener("change", e => {
+  const el = e.target, a = el.dataset.actChange, ev = state.ev; if (!a) return;
+  if (a === "ev-curso") { state.curso = el.value; ev.est = ""; render(); }
+  if (a === "ev-est") { ev.est = el.value; ev.toma = el.value ? nextToma(el.value) : 1; el.blur(); render(); }
+  if (a === "ev-toma") ev.toma = Math.max(1, parseInt(el.value) || 1);
+  if (a === "ev-fecha") ev.fecha = el.value || hoy();
+});
+
+async function guardarToma(btn){
+  const ev = state.ev, c = calc(ev), e = estById(ev.est);
+  if (!state.db) return toast("No hay conexión con la base de datos; la toma no se puede guardar.");
+  btn.disabled = true; btn.textContent = "Guardando…";
+  const data = {est:ev.est, curso:e.curso, toma:ev.toma, fecha:ev.fecha, texto:ev.texto, seg:ev.seg,
+    leidas:c.leidas, errores:c.errores, pcpm:c.pcpm, precision:Math.round(c.precision*10)/10,
+    expresion:ev.expr, resp:ev.resp, q4:ev.q4, comp:c.comp, obs:ev.obs||"", creado:new Date().toISOString()};
+  try { await state.db.collection("tomas").add(data); ev.saved = true; toast("Toma guardada"); }
+  catch (err) { toast(err?.code === "quota_exceeded" ? "La base de datos está llena. Exporta y elimina tomas antiguas." : "No se pudo guardar. Revisa tu conexión e intenta de nuevo."); }
+  render();
+}
+async function guardarUmbrales(){
+  const keys = ["muyRapida","rapida","mediaAlta","mediaBaja","lenta"];
+  const u = {}; for (const k of keys) u[k] = parseInt($("#u-"+k).value);
+  if (keys.some(k => !(u[k] >= 0))) return toast("Completa todos los umbrales con números.");
+  for (let i=1;i<keys.length;i++) if (u[keys[i]] >= u[keys[i-1]]) return toast("Cada umbral debe ser menor que el de la categoría anterior.");
+  state.umb = u;
+  if (!state.db) { render(); return toast("Umbrales aplicados solo en esta vista; no hay base de datos."); }
+  try { await state.db.doc("config/umbrales").set(u); toast("Umbrales guardados"); } catch { toast("No se pudieron guardar los umbrales."); }
+  render();
+}
+async function agregarEstudiante(){
+  const curso = $("#ae-curso").value, n = parseInt($("#ae-n").value), nombres = $("#ae-nom").value.trim(), apellidos = $("#ae-ape").value.trim();
+  if (!n || !nombres || !apellidos) return toast("Completa el N° de lista, los nombres y los apellidos.");
+  const id = `${curso}-${String(n).padStart(2,"0")}`;
+  if (estById(id)) return toast(`Ya existe el N° ${n} en ese curso.`);
+  if (!state.db) return toast("No hay conexión con la base de datos.");
+  try { await state.db.doc("estudiantes/"+id).set({curso, n, nombres, apellidos}); toast(`${nombres} agregado a ${CURSOS.find(c=>c.id===curso).nombre}`);
+    ["#ae-n","#ae-nom","#ae-ape"].forEach(s => $(s).value = ""); }
+  catch { toast("No se pudo agregar al estudiante."); }
+}
+async function exportarCSV(){
+  const rows = [["Curso","N° lista","Estudiante","Toma","Fecha","Lectura","Segundos","Palabras leídas","Errores","PCPM","Velocidad","Precisión %","Precisión","Expresión","Calidad","P1 Localizar","P2 Interpretar","P3 Interpretar","P4 Reflexionar","Comprensión /4","Nivel comprensión","Observaciones"]];
+  const ts = [...state.tomas].sort((a,b) => a.curso.localeCompare(b.curso) || (estById(a.est)?.n||0)-(estById(b.est)?.n||0) || a.toma-b.toma);
+  ts.forEach(t => { const e = estById(t.est), tx = textoById(t.texto);
+    const r = (i) => t.resp?.[i] == null ? "" : ("ABC"[t.resp[i]] + (tx && t.resp[i]===tx.preguntas[i].ok ? " (correcta)" : " (incorrecta)"));
+    rows.push([CURSOS.find(c=>c.id===t.curso)?.nombre||t.curso, e?.n??"", nombre(e), t.toma, fmtFecha(t.fecha), tx?.titulo||t.texto, t.seg, t.leidas, t.errores, t.pcpm, catVel(t.pcpm).n,
+      t.precision, catPrec(t.precision).n, t.expresion, EXPR[t.expresion-1]?.n, r(0), r(1), r(2), Q4[t.q4]?.n||"", String(t.comp).replace(".",","), catComp(t.comp).n, t.obs||""]); });
+  const csv = "﻿" + rows.map(r => r.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const dl = await window.claude?.use?.("downloads");
+  if (dl) { try { await dl.save({filename:`fluidez-lectora-${hoy()}.csv`, data:csv}); toast("Archivo descargado"); return; } catch (e) { if (e?.code === "declined") return; } }
+  try { await navigator.clipboard.writeText(csv); toast("La descarga no está disponible aquí; copié la tabla al portapapeles para pegarla en Excel."); }
+  catch { toast("No se pudo descargar ni copiar el archivo en esta vista."); }
+}
+
+/* ---------- Base de datos ---------- */
+render();
+(async () => {
+  const db = window.claude?.use ? await window.claude.use("db") : null;
+  if (!db) { state.dbStatus = "sin-db"; render(); return; }
+  state.db = db;
+  let got = 0;
+  const slow = setTimeout(() => { if (got < 2) { state.dbStatus = "lento"; refresh(); } }, 10000);
+  const ok = () => { if (++got >= 2) { clearTimeout(slow); state.dbStatus = "ok"; } };
+  const fail = () => { clearTimeout(slow); state.dbStatus = "lento"; refresh(); };
+  let a = false, b = false;
+  db.collection("estudiantes").onSnapshot(s => {
+    state.est = s.docs.map(d => ({id:d.id, ...d.data()}));
+    if (!s.metadata.fromCache && !a) { a = true; ok(); }
+    refresh();
+  }, fail);
+  db.collection("tomas").onSnapshot(s => {
+    state.tomas = s.docs.map(d => ({id:d.id, ...d.data()}));
+    if (!s.metadata.fromCache && !b) { b = true; ok(); }
+    refresh();
+  }, fail);
+  db.doc("config/umbrales").onSnapshot(s => {
+    if (s.exists) state.umb = {...DEF_UMB, ...s.data()};
+    refresh();
+  }, () => {});
+})();
+</script>
+
+</body></html>
