@@ -208,7 +208,7 @@ table.ord th:not(.nosort){cursor:pointer;user-select:none}
 <!-- ACCESO -->
 <div id="acceso" class="hidden">
   <div class="tarjeta-acceso">
-    <div class="sello"><img id="logo-utp360" src="https://www.utp360.cl/logo.png" alt="UTP360" style="height:42px;max-width:150px;object-fit:contain" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'360'}))"><div><b>UTP360 · Evalúa</b><br><span id="sello-colegio" style="color:var(--text-2);font-size:12px">Evaluaciones y resultados de aprendizaje</span></div></div>
+    <div class="sello"><img data-marca alt="" hidden style="height:72px;width:72px;object-fit:contain;margin-right:6px"><img id="logo-utp360" src="https://www.utp360.cl/logo.png" alt="UTP360" style="height:42px;max-width:150px;object-fit:contain" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'360'}))"><div><b>UTP360 · Evalúa</b><br><span id="sello-colegio" style="color:var(--text-2);font-size:12px">Evaluaciones y resultados de aprendizaje</span></div></div>
     <div id="form-login">
       <h1>Ingreso docente</h1>
       <p>Ingrese su correo institucional y la clave asignada.</p>
@@ -233,12 +233,12 @@ table.ord th:not(.nosort){cursor:pointer;user-select:none}
 <!-- APLICACIÓN -->
 <div id="app" class="hidden">
   <aside id="menu">
-    <div class="cab"><img data-marca alt="" hidden style="height:48px;width:48px;object-fit:contain;display:block;margin-bottom:8px"><b>UTP360 · Evalúa</b><span id="cab-colegio"></span></div>
+    <div class="cab"><img data-marca alt="" hidden style="height:96px;width:96px;object-fit:contain;display:block;margin:0 auto 10px"><b>UTP360 · Evalúa</b><span id="cab-colegio"></span></div>
     <nav id="nav"></nav>
     <div class="pie"><b id="pie-nombre"></b><span id="pie-rol"></span><br><button id="btn-salir">Cerrar sesión</button></div>
   </aside>
   <div style="flex:1;min-width:0">
-    <div class="barra-movil"><button id="btn-menu" aria-label="Abrir menú">☰</button><b>UTP360 · Evalúa</b></div>
+    <div class="barra-movil"><button id="btn-menu" aria-label="Abrir menú">☰</button><img data-marca alt="" hidden style="height:34px;width:34px;object-fit:contain"><b>UTP360 · Evalúa</b></div>
     <main id="principal"></main>
   </div>
 </div>
@@ -1303,7 +1303,7 @@ function imprimirApoderado(R, lista) {
       return '<tr><td>' + m.pregunta + '</td>' + (U.oa ? '<td>' + esc(m.oa) + '</td>' : '') + (U.habilidad ? '<td>' + esc(m.habilidad) + '</td>' : '') +
         '<td style="text-align:center">' + (ab ? (d.om ? '–' : d.p + ' / ' + m.puntaje) : (d.om ? '–' : esc(d.r || d.ok ? (d.ok ? m.clave : d.r) : ''))) + '</td><td style="text-align:center">' + (ab ? 'máx. ' + m.puntaje : esc(m.clave)) + '</td><td style="color:' + col2 + ';font-weight:700">' + (res === 'Correcta' ? '✓ ' : res === 'Incorrecta' ? '✗ ' : '') + res + '</td></tr>';
     }).join('');
-    return '<section><div class="enc"><b>' + esc(String(S.cat.colegio).toUpperCase()) + '</b><br>Informe de resultados para la familia</div>' +
+    return '<section><div class="enc">' + (window.UTP_MARCA && window.UTP_MARCA.datos ? '<img src="' + window.UTP_MARCA.datos + '" alt="" style="height:70px;display:block;margin:0 auto 6px">' : '') + '<b>' + esc(String(S.cat.colegio).toUpperCase()) + '</b><br>Informe de resultados para la familia</div>' +
       '<table class="datos"><tr><td><b>Estudiante:</b> ' + esc(e.nombre) + '</td><td><b>Curso:</b> ' + esc(e.curso) + '</td></tr><tr><td><b>Evaluación:</b> ' + esc(ev.nombre) + ' (' + esc(ev.tipo) + ')</td><td><b>Asignatura:</b> ' + esc(ev.asignatura) + '</td></tr><tr><td colspan="2"><b>Fecha de aplicación:</b> ' + fechaTxt(ev.fecha) + '</td></tr></table>' +
       '<div class="kp"><div><span>Nota</span><b style="color:' + (e.nota < c.notaAprob ? '#a12626' : '#1c2733') + '">' + notaTxt(e.nota) + '</b></div><div><span>% de logro</span><b>' + num(e.pct) + ' %</b></div><div><span>Nivel de desempeño</span><b style="color:' + col[e.nivel] + '">' + esc(e.nivel) + '</b></div><div><span>Puntaje</span><b>' + num(e.puntaje, 0) + ' / ' + e.maximo + '</b></div></div>' +
       '<p class="rs">Preguntas buenas: <b>' + e.buenas + '</b> · Preguntas malas: <b>' + e.malas + '</b> · Omitidas: <b>' + e.omitidas + '</b></p>' +
