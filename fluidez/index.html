@@ -184,7 +184,7 @@ td.cell{text-align:center!important;min-width:46px}
 
 <header class="top">
   <div class="wrap">
-    <div class="brand"><b>Fluidez Lectora</b><span>2° Básico · Colegio María Montessori</span></div>
+    <div class="brand"><img id="fl-logo" alt="" hidden style="width:44px;height:44px;object-fit:contain;margin-right:10px;vertical-align:middle"><b>Fluidez Lectora</b><span id="fl-colegio">2° Básico</span></div>
     <nav class="tabs" id="tabs"></nav>
   </div>
 </header>
@@ -233,12 +233,25 @@ td.cell{text-align:center!important;min-width:46px}
     });
   }
 
+  /* Muestra el colegio de quien ingresó. Solo se aceptan logos alojados en utp360.cl. */
+  function marcar() {
+    let m = {};
+    try { m = JSON.parse(localStorage.getItem("fl-marca") || "{}"); } catch {}
+    const nombre = document.getElementById("fl-colegio"), logo = document.getElementById("fl-logo");
+    if (nombre && m.colegio) nombre.textContent = "2° Básico · " + m.colegio;
+    if (logo && /^\/logos\/[\w-]+\.png$/.test(m.logo || "")) { logo.src = m.logo; logo.alt = "Logo de " + (m.colegio || "su colegio"); logo.hidden = false; }
+  }
+
   async function ingresar() {
     const pase = new URLSearchParams(location.hash.slice(1)).get("sso");
     let aviso = "";
     if (pase) {
       history.replaceState(null, "", location.pathname + location.search);
-      try { return guardarSesion((await pedir("loginSSO", { token: pase })).token); }
+      try {
+        const r = await pedir("loginSSO", { token: pase });
+        try { localStorage.setItem("fl-marca", JSON.stringify({ colegio: r.colegio, logo: r.logo })); } catch {}
+        return guardarSesion(r.token);
+      }
       catch (err) { aviso = err.message; token = ""; }
     }
     if (!token || aviso) await esperarSesion(aviso);
@@ -307,6 +320,7 @@ td.cell{text-align:center!important;min-width:46px}
     use: async nombre => {
       if (nombre === "downloads") return descargas;
       await (lista || (lista = ingresar()));
+      marcar();
       // Cada 30 s se traen las tomas registradas en otros equipos.
       if (!db.reloj) db.reloj = setInterval(() => { if (!document.hidden) refrescar().catch(() => {}); }, 30000);
       return db;
