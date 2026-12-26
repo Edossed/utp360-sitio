@@ -388,7 +388,8 @@
     resultBox.innerHTML = `
       <div class="result-card">
         <div class="acct-top">
-          <div>
+          ${/^\/logos\/[\w-]+\.png$/.test(data.logo || '') ? `<img src="${data.logo}" alt="Logo de ${escapeHtml(data.cuenta || '')}" style="width:64px;height:64px;object-fit:contain;flex:none;margin-right:12px;">` : ''}
+          <div style="margin-right:auto;">
             <span class="acct-type">${esInst ? 'CUENTA INSTITUCIONAL' : 'CUENTA INDIVIDUAL'}</span>
             <p class="result-greet">Hola, ${escapeHtml(data.nombre || '')}</p>
             <p class="acct-name">${escapeHtml(data.cuenta || '')}${data.rol ? ' · ' + escapeHtml(data.rol) : ''}</p>
