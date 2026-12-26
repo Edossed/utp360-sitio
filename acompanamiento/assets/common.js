@@ -112,7 +112,7 @@ window.APP = (function () {
   .nobreak { page-break-inside: avoid; }
 </style></head><body>
 <div class="head">
-  ${logoData ? `<img class="banner" src="${logoData}" alt="${esc(C.COLEGIO)} · Unidad Técnica Pedagógica">` : `<div class="col">${esc(C.COLEGIO)} · Unidad Técnica Pedagógica</div>`}
+  ${window.UTP_MARCA ? `${window.UTP_MARCA.datos ? `<img style="height:22mm;display:block;margin-bottom:6px" src="${window.UTP_MARCA.datos}" alt="">` : ""}<div class="col">${esc(C.COLEGIO)} · Unidad Técnica Pedagógica</div>` : logoData ? `<img class="banner" src="${logoData}" alt="${esc(C.COLEGIO)} · Unidad Técnica Pedagógica">` : `<div class="col">${esc(C.COLEGIO)} · Unidad Técnica Pedagógica</div>`}
   <h1>Pauta de Observación y Retroalimentación de Aula – Innovación Pedagógica</h1>
   <div class="col">Acompañamiento de aula ${esc(String(C.ANIO))}</div>
 </div>
