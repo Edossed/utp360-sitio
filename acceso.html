@@ -351,7 +351,25 @@
     return `${base}${sep}c=${encodeURIComponent(codigo || '')}`;
   }
 
+  /* Deja el logo del colegio disponible para las apps, ya convertido a imagen incrustable. */
+  function guardarMarca(data){
+    const marca = { colegio: data.cuenta || '', logo: '', datos: '' };
+    const guardar = () => { try { localStorage.setItem('utp-marca', JSON.stringify(marca)); } catch (e) {} };
+    guardar();
+    if (!/^\/logos\/[\w-]+\.png$/.test(data.logo || '')) return;
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 300 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      marca.logo = data.logo; marca.datos = c.toDataURL('image/png'); guardar();
+    };
+    img.src = data.logo;
+  }
+
   function renderSuccess(data){
+    guardarMarca(data);
     const dias = data.diasRestantes;
     let badgeClass = 'ok', badgeText = `${dias} días restantes`;
     if (dias <= 3){ badgeClass = 'bad'; }
